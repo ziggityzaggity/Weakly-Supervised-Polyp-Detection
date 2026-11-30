@@ -1,9 +1,16 @@
 # input: one video's cls tokens, [T, 384], T is the number of frames, each cls token is 384 dimensions long
 # output: a dict with video_logit(one number) and frame_logits([T]), one number per frame
+# (interfaces.run_model fills in video_prob, frame_scores and selected_patches, see interfaces.py)
 import torch.nn as nn
 import torch
 import math 
-class model(nn.Module):
+from interfaces import VideoModel
+
+
+class model(VideoModel):
+    # M1 models only use cls tokens, so the loader can skip the large patch tokens
+    uses_patches = False
+
     def __init__(self):
         super().__init__()
         
@@ -21,7 +28,7 @@ class two_layers(model):
                         self.dropout,
                         self.second_layer)
     
-    def forward(self, input_tensor):
+    def forward(self, input_tensor, patch=None):
         # input: [T, 384]
         # output: dictionary with "video_logit" and "frame_logits"
         frame_logits = self.model(input_tensor).squeeze(-1) # converts [T, 1] to [T]
@@ -57,7 +64,7 @@ class ABMIL(model):
                                            self.tanh,
                                            self.third_layer,
                                            self.softmax)
-    def forward(self, input_tensor):
+    def forward(self, input_tensor, patch=None):
         # self.model(input_tensor)
         # self.weighted_average = torch.dot_product(self.encoder, self.attention_netowrk)
         # self.model = self.fourth_layer(self.weighted_average)
@@ -102,7 +109,7 @@ class frame_level_transformer(model):
         
         return positional_encoding
     
-    def forward(self, input_tensor):
+    def forward(self, input_tensor, patch=None):
         # position_tokens = time_embedding()
         z = self.first_layer(input_tensor)
         position_token = self.time_embedding(z.shape[0], 256).to(z.device)
