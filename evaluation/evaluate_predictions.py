@@ -1,6 +1,6 @@
 """Evaluate train.py prediction files and export one CSV/JSON row per run.
 
-Example: python3 evaluate_predictions.py --runs runs/mean runs/m2_k8 --split test
+Example: python3 -m evaluation.evaluate_predictions --runs runs/mean runs/m2_k8 --split test
 """
 import argparse
 import csv
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import torch
 
-from evaluation import (evaluate, binary_metrics, get_frame_predictions,
+from evaluation.evaluation import (evaluate, binary_metrics, get_frame_predictions,
                         threshold_at_specificity)
 
 

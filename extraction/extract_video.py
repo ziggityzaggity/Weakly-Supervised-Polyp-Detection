@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-from dinov2_encoder import (
+from extraction.dinov2_encoder import (
     load_dinov2,
     extract_tokens,
     preprocess

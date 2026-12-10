@@ -13,11 +13,11 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from augment import FrameDropout, TemporalCrop, build_train_transform  # noqa: E402
-from evaluation import auroc, evaluate  # noqa: E402
+from data.augment import FrameDropout, TemporalCrop, build_train_transform  # noqa: E402
+from evaluation.evaluation import auroc, evaluate  # noqa: E402
 from interfaces import N_PATCHES, run_model  # noqa: E402
-from loader import VideoFeatureDataset, boxes_to_224, boxes_to_patch_mask, video_file_name  # noqa: E402
-from registry import MODELS, build_model  # noqa: E402
+from data.loader import VideoFeatureDataset, boxes_to_224, boxes_to_patch_mask, video_file_name  # noqa: E402
+from models.registry import MODELS, build_model  # noqa: E402
 
 SIGNAL = torch.randn(384)
 SIGNAL = 3.0 * SIGNAL / SIGNAL.norm() * (384 ** 0.5) / 4
@@ -142,7 +142,7 @@ def test_auroc():
 
 
 def test_training_end_to_end(tmp):
-    import train
+    from training import train
     split_csv, feat_dir, ann_dir = make_fake_dataset(tmp)
     results = {}
     for name in ("mean", "m2"):

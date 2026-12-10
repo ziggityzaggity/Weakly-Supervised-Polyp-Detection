@@ -1,25 +1,54 @@
 # Diffusion-Transformer-Video-Generator
 Diffusion model for generating realistic endoscopic polyp images and videos for training medical robotics reinforcement learning models to treat and diagnose polyps.
 
-## Pipeline (features → training)
+## Layout
 
-The three shared interfaces (loader output, model output, evaluation input) are defined in
-[`interfaces.py`](interfaces.py). Code against those.
+```
+interfaces.py   the three shared interfaces (loader output, model output, evaluation input); code against these
+extraction/     raw videos -> cached DINOv2 features and frame annotations (run once, on the server)
+data/           dataset over the cached features, augmentation
+models/         M1 and M2 models, and the --model registry
+training/       shared training loop
+evaluation/     metrics, per-run evaluation, profiling, report figures
+tests/          checks on fake data; no dataset needed
+docs/           project plan
+archive/        old code kept for reference; nothing imports it
+```
 
 | File | What it does |
 |---|---|
-| `loader.py` | `VideoFeatureDataset`: one video per item from the cached DINOv2 `.pt` files; box → patch geometry |
-| `build_frame_annotations.py` | run once on the server: per-frame labels, boxes and patch masks for val/test |
-| `augment.py` | temporal crop and frame dropout on cached features |
-| `model_choices.py` | M1: mean/max pooling, ABMIL, frame-level transformer (CLS tokens only) |
-| `patch_scorer.py` | M2: patch scorer → top-k per frame → temporal transformer, two-part loss; random-k and norm-k baselines |
-| `registry.py` | model names for `--model` |
-| `train.py` | shared training loop (BCE, class reweighting, val-AUROC checkpointing, saves predictions) |
-| `evaluation.py` | `evaluate(records)`; minimal for now, stream C extends it |
+| `extraction/dinov2_encoder.py` | load the frozen DINOv2 ViT-S/14 and its preprocessing |
+| `extraction/extract_video.py` | read one video, crop the black border, encode frames |
+| `extraction/extract_features_for_all_videos.py` | encode every video in the split into one `.pt` file each |
+| `extraction/build_frame_annotations.py` | per-frame labels, boxes and patch masks for val/test |
+| `data/loader.py` | `VideoFeatureDataset`: one video per item from the cached `.pt` files; box → patch geometry |
+| `data/augment.py` | temporal crop and frame dropout on cached features |
+| `models/model_choices.py` | M1: mean/max pooling, ABMIL, frame-level transformer (CLS tokens only) |
+| `models/patch_scorer.py` | M2: patch scorer → top-k per frame → temporal transformer, two-part loss; random-k and norm-k baselines |
+| `models/registry.py` | model names for `--model` |
+| `training/train.py` | shared training loop (BCE, class reweighting, val-AUROC checkpointing, saves predictions) |
+| `evaluation/evaluation.py` | `evaluate(records)`: video, frame, localisation and timing metrics |
+| `evaluation/evaluate_predictions.py` | evaluate saved runs, one CSV/JSON row per run |
+| `evaluation/profile_checkpoint.py` | inference time and memory of a checkpoint |
+| `evaluation/plot_results.py` | report tables and figures |
+
+## Running
+
+Run everything from the repository root, as modules (`python -m folder.file`), so the imports resolve:
 
 ```
-python build_frame_annotations.py          # once, on the server
-python train.py --model m2 --k 8 --split_csv split.csv --features_dir dinov2_features \
+python -m extraction.extract_features_for_all_videos      # once, on the server
+python -m extraction.build_frame_annotations              # once, on the server
+python -m training.train --model m2 --k 8 --split_csv split.csv --features_dir dinov2_features \
     --ann_dir frame_annotations --out runs/m2_k8 --eval_test
-python tests/test_pipeline.py              # end-to-end check on fake features, no data needed
+python -m evaluation.evaluate_predictions --runs runs/mean runs/m2_k8 --split test
+python -m evaluation.plot_results --runs runs/* --split test --out figures/test
+```
+
+Tests (fake data, no dataset needed):
+
+```
+python tests/test_pipeline.py        # end-to-end: loader, models, training
+python tests/test_evaluation.py      # metrics
+python tests/test_plot_results.py    # report figures
 ```

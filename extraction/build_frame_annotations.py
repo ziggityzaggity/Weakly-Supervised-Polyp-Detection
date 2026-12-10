@@ -21,9 +21,9 @@ import cv2
 import numpy as np
 import torch
 
-from extract_features_for_all_videos import DATASET_ROOT, SPLIT_PATH, build_path
-from extract_video import crop_box_from_grays
-from loader import boxes_to_224, boxes_to_patch_mask, video_file_name
+from extraction.extract_features_for_all_videos import DATASET_ROOT, SPLIT_PATH, build_path
+from extraction.extract_video import crop_box_from_grays
+from data.loader import boxes_to_224, boxes_to_patch_mask, video_file_name
 
 ANN_ROOT = os.path.join(DATASET_ROOT, "LDPolypVideo", "ann")   # {set}/Annotations/{number}/*.txt
 ANN_OUTPUT_ROOT = "/home/medcvr/frame_annotations"

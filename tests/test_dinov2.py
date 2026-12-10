@@ -1,7 +1,12 @@
 import torch
 from PIL import Image
 
-from dinov2_encoder import (
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+
+from extraction.dinov2_encoder import (
     load_dinov2,
     extract_features,
     preprocess

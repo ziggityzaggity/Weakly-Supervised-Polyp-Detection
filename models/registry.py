@@ -1,6 +1,6 @@
 """Model names for --model, so checkpoints can be rebuilt from (name, kwargs). Add new models here."""
-from model_choices import ABMIL, frame_level_transformer, two_layers
-from patch_scorer import TopKPatchTransformer
+from models.model_choices import ABMIL, frame_level_transformer, two_layers
+from models.patch_scorer import TopKPatchTransformer
 
 MODELS = {
     # M1 (cls tokens only)

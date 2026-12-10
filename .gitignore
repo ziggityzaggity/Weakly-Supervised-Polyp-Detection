@@ -221,3 +221,6 @@ __marimo__/
 
 # training outputs
 runs/
+
+# leftovers from tests/test_plot_results.py
+figure_test_*/

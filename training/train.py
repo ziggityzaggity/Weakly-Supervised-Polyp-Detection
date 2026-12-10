@@ -1,7 +1,7 @@
 """Shared training loop for every model: video-level BCE, validation-based checkpointing.
 
 Example:
-  python train.py --model m2 --k 8 --split_csv split.csv --features_dir dinov2_features \
+  python -m training.train --model m2 --k 8 --split_csv split.csv --features_dir dinov2_features \
       --ann_dir frame_annotations --out runs/m2_k8_seed0
 
 Writes to --out:
@@ -22,11 +22,11 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from augment import build_train_transform
-from evaluation import evaluate
+from data.augment import build_train_transform
+from evaluation.evaluation import evaluate
 from interfaces import run_model
-from loader import VideoFeatureDataset, stratified_subset
-from registry import MODELS, build_model
+from data.loader import VideoFeatureDataset, stratified_subset
+from models.registry import MODELS, build_model
 
 
 def set_seed(seed):

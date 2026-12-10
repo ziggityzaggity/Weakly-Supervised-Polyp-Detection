@@ -1,11 +1,16 @@
-"""Run with python3 test_evaluation.py. No model or dataset required."""
+"""Run with python3 tests/test_evaluation.py. No model or dataset required."""
 import math
 import unittest
 
 import numpy as np
 import torch
 
-from evaluation import (auroc, average_precision, evaluate,
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+
+from evaluation.evaluation import (auroc, average_precision, evaluate,
                         threshold_at_specificity, sensitivity_at_specificity)
 
 

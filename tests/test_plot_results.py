@@ -1,5 +1,5 @@
 """Smoke test for plot_results.py, using fake features and untrained models.
-Run from the repository root: python3 test_plot_results.py
+Run from the repository root: python3 tests/test_plot_results.py
 The output is temporary and must NOT be used as real experimental results.
 """
 import csv
@@ -11,12 +11,13 @@ from pathlib import Path
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'tests'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # tests/
 from test_pipeline import make_fake_dataset
-from registry import build_model
-from loader import VideoFeatureDataset
-from train import predict
-from profile_checkpoint import profile
+from models.registry import build_model
+from data.loader import VideoFeatureDataset
+from training.train import predict
+from evaluation.profile_checkpoint import profile
 
 
 def main():
@@ -25,7 +26,7 @@ def main():
     device = torch.device('cpu')
     tmp = tempfile.mkdtemp(prefix='figure_test_', dir=".")
     
-    root = Path(tmp)
+    root = Path(tmp).resolve()
     split, features, ann = make_fake_dataset(str(root), n_per_split=(4, 4, 4))
     runs = []
     
@@ -51,11 +52,11 @@ def main():
                     writer = csv.DictWriter(f, fieldnames=list(rows[0]))
                     writer.writeheader()
                     writer.writerows(rows)
-    script = Path(__file__).resolve().parent / 'plot_results.py'
+    repo_root = Path(__file__).resolve().parents[1]
     for split_name in ('val', 'test'):
         out = root / split_name
-        subprocess.run([sys.executable, str(script), '--runs', *runs,
-                        '--split', split_name, '--out', str(out)], check=True)
+        subprocess.run([sys.executable, '-m', 'evaluation.plot_results', '--runs', *runs,
+                        '--split', split_name, '--out', str(out)], check=True, cwd=repo_root)
         expected = ['all_metrics.csv', 'model_comparison.csv', 'model_comparison.tex',
                     'model_comparison.png', 'video_roc.pdf', 'frame_roc.pdf', 'frame_pr.pdf',
                     'localisation_table.csv', 'patch_hit_rates.png', 'localisation.png',

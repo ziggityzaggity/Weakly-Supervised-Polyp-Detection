@@ -1,5 +1,5 @@
 """Make report tables and figures from experiment outputs.
-Run from the repository root, alongside evaluation.py and evaluate_predictions.py.
+Run from the repository root: python3 -m evaluation.plot_results --runs runs/... --split test --out figures/
 """
 import argparse
 import csv
@@ -15,8 +15,8 @@ from matplotlib.patches import Rectangle, Patch
 import numpy as np
 from sklearn.metrics import roc_curve, precision_recall_curve
 
-from evaluation import evaluate, get_frame_predictions
-from evaluate_predictions import load_records, held_out_operating_points
+from evaluation.evaluation import evaluate, get_frame_predictions
+from evaluation.evaluate_predictions import load_records, held_out_operating_points
 
 
 MODEL_NAMES = {'mean': 'Mean pooling', 'max': 'Max pooling', 'abmil': 'ABMIL',

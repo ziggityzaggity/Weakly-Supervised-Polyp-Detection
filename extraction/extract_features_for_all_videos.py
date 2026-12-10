@@ -9,12 +9,12 @@ import numpy as np
 import torch
 from PIL import Image
 
-from dinov2_encoder import (
+from extraction.dinov2_encoder import (
     load_dinov2,
     preprocess
 )
 
-from extract_video import (
+from extraction.extract_video import (
     extract_frames,
     encode_frames,
     crop_box_from_grays

@@ -1,6 +1,6 @@
 """Profile a trained downstream model on cached features (not DINOv2 extraction).
 
-Example: python3 profile_checkpoint.py --checkpoint runs/m2_k8/best.pt \
+Example: python3 -m evaluation.profile_checkpoint --checkpoint runs/m2_k8/best.pt \
     --split_csv split.csv --features_dir dinov2_features --ann_dir frame_annotations
 """
 import argparse
@@ -12,8 +12,8 @@ from pathlib import Path
 import torch
 
 from interfaces import finalize_output
-from loader import VideoFeatureDataset
-from train import load_checkpoint, pick_device
+from data.loader import VideoFeatureDataset
+from training.train import load_checkpoint, pick_device
 
 
 def synchronize(device):
