@@ -1,6 +1,7 @@
 """Model names for --model, so checkpoints can be rebuilt from (name, kwargs). Add new models here."""
 from models.model_choices import ABMIL, frame_level_transformer, two_layers
 from models.patch_scorer import TopKPatchTransformer
+from models.full_attention import FullPatchAttention
 
 MODELS = {
     # M1 (cls tokens only)
@@ -12,6 +13,8 @@ MODELS = {
     "m2": lambda **kw: TopKPatchTransformer(selector="learned", **kw),
     "random_k": lambda **kw: TopKPatchTransformer(selector="random", **kw),
     "norm_k": lambda **kw: TopKPatchTransformer(selector="norm", **kw),
+    # M2 accuracy reference: every patch of short clips
+    "full_attention": lambda **kw: FullPatchAttention(**kw),
 }
 
 

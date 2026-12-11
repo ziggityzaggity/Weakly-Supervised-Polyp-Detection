@@ -33,6 +33,12 @@ def attention_flops(model, name, n_frames):
     """
     if name in ("mean", "max", "abmil"):
         return 0
+    if name == "full_attention":
+        # non-overlapping windows of clip_len frames, each clip_len * 256 patch tokens + 1 clip token
+        L = model.clip_len
+        windows = [min(L, n_frames - t0) for t0 in range(0, n_frames, L)]
+        layers = [m for m in model.modules() if isinstance(m, torch.nn.TransformerEncoderLayer)]
+        return sum(4 * (w * 256 + 1) ** 2 * layer.self_attn.embed_dim for layer in layers for w in windows)
     if name not in ("frame_transformer", "m2", "random_k", "norm_k"):
         raise ValueError(f"Check the attention sequence length for new model {name}")
     length = n_frames + 1

@@ -21,7 +21,7 @@ from evaluation.evaluate_predictions import load_records, held_out_operating_poi
 
 MODEL_NAMES = {'mean': 'Mean pooling', 'max': 'Max pooling', 'abmil': 'ABMIL',
                'frame_transformer': 'Frame transformer', 'm2': 'M2 (learned)',
-               'random_k': 'Random-k', 'norm_k': 'Norm-k'}
+               'random_k': 'Random-k', 'norm_k': 'Norm-k', 'full_attention': 'Full patch attention'}
 PATCH_MODELS = {'m2', 'random_k', 'norm_k'}
 
 

@@ -143,6 +143,9 @@ def main(argv=None):
     p.add_argument("--crop_min_frac", type=float, default=0.7, help="1.0 turns temporal crop off")
     p.add_argument("--max_frames", type=int, default=None, help="cap on training frames per video")
     p.add_argument("--frame_dropout", type=float, default=0.1, help="0 turns frame dropout off")
+    p.add_argument("--select", choices=["val_auroc", "last"], default="val_auroc",
+                   help="checkpoint to keep: best val AUROC (with early stopping) or the last epoch "
+                        "(no early stopping; use when val AUROC saturates early)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="auto")
     p.add_argument("--num_workers", type=int, default=0)
@@ -193,7 +196,7 @@ def main(argv=None):
         # best val AUROC; balanced accuracy breaks ties (AUROC saturates quickly on small val sets)
         score = tuple(-float("inf") if math.isnan(v) else v
                       for v in (metrics["video_auroc"], metrics["video_balanced_acc"]))
-        improved = score > best
+        improved = score > best or args.select == "last"
         if improved:
             best, best_epoch = score, epoch
             torch.save({"model_name": args.model, "model_kwargs": model_kwargs,
@@ -204,7 +207,7 @@ def main(argv=None):
             json.dump(history, f, indent=2)
         print(f"epoch {epoch:3d}  loss {train_loss:.4f}  val AUROC {metrics['video_auroc']:.4f}  "
               f"bal-acc {metrics['video_balanced_acc']:.4f}  {time.time() - t0:.0f}s{'  *' if improved else ''}")
-        if epoch - best_epoch >= args.patience:
+        if args.select == "val_auroc" and epoch - best_epoch >= args.patience:
             print(f"no val improvement for {args.patience} epochs, stopping")
             break
 
