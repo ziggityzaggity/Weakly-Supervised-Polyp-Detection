@@ -10,6 +10,7 @@ data/           dataset over the cached features, augmentation
 models/         M1 and M2 models, and the --model registry
 training/       shared training loop
 evaluation/     metrics, per-run evaluation, profiling, report figures
+scripts/        experiment launchers (e.g. run_m1.sh)
 tests/          checks on fake data; no dataset needed
 docs/           project plan
 archive/        old code kept for reference; nothing imports it
@@ -43,6 +44,12 @@ python -m training.train --model m2 --k 8 --split_csv split.csv --features_dir d
     --ann_dir frame_annotations --out runs/m2_k8 --eval_test
 python -m evaluation.evaluate_predictions --runs runs/mean runs/m2_k8 --split test
 python -m evaluation.plot_results --runs runs/* --split test --out figures/test
+```
+
+M1 (all four frame-level baselines × 3 seeds, then val/test metrics):
+
+```
+FEATURES=/path/to/dinov2_features SPLIT=split.csv ANN=frame_annotations bash scripts/run_m1.sh
 ```
 
 Tests (fake data, no dataset needed):

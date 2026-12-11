@@ -104,6 +104,10 @@ def model_kwargs_from_args(args):
             kwargs["aux_weight"] = args.aux_weight
         if args.use_cls:
             kwargs["use_cls"] = True
+    if args.model in ("mean", "max", "abmil", "frame_transformer") and args.hidden_dim is not None:
+        kwargs["hidden_dim"] = args.hidden_dim
+    if args.model == "frame_transformer" and args.mil_weight is not None:
+        kwargs["mil_weight"] = args.mil_weight
     return kwargs
 
 
@@ -125,6 +129,9 @@ def main(argv=None):
     p.add_argument("--k", type=int, default=8)
     p.add_argument("--aux_weight", type=float, default=None, help="M2 scorer loss weight (default 0.5)")
     p.add_argument("--use_cls", action="store_true", help="M2: also feed each frame's CLS token")
+    p.add_argument("--hidden_dim", type=int, default=None, help="M1 models: hidden width (default: model's own)")
+    p.add_argument("--mil_weight", type=float, default=None,
+                   help="frame_transformer: weight of the MIL loss on the top frame score (default 0.5)")
     p.add_argument("--train_fraction", type=float, default=1.0)
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--lr", type=float, default=1e-4)

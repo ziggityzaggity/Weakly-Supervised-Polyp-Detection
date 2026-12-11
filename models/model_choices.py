@@ -3,8 +3,8 @@
 # (interfaces.run_model fills in video_prob, frame_scores and selected_patches, see interfaces.py)
 import torch.nn as nn
 import torch
-import math 
-from interfaces import VideoModel
+import torch.nn.functional as F
+from interfaces import VideoModel, sinusoidal_positions
 
 
 class model(VideoModel):
@@ -82,51 +82,48 @@ class ABMIL(model):
         return {"video_logit": video_logit, "frame_logits": frame_logits}
     
 class frame_level_transformer(model):
-    def __init__(self, input_dim = 384, hidden_dim=256):
+    def __init__(self, input_dim = 384, hidden_dim=256, mil_weight=0.5):
         super().__init__()
+        self.hidden_dim = hidden_dim
+        # weight of the multiple-instance loss on the highest frame score (0 turns it off)
+        self.mil_weight = mil_weight
         self.first_layer = nn.Linear(input_dim, hidden_dim)
-        # self.second_layer = nn.Linear()
         # create cls token so we can append it at the end
         self.cls_video_token = nn.Parameter(torch.zeros(1, hidden_dim))
         # transformer layers
-        transformer_block = nn.TransformerEncoderLayer(d_model=256, nhead=4,dim_feedforward=512,dropout=0.2,batch_first=True)
+        transformer_block = nn.TransformerEncoderLayer(d_model=hidden_dim, nhead=4, dim_feedforward=2 * hidden_dim,
+                                                       dropout=0.2, batch_first=True)
         # the encoder with two transformer block
         self.encoder = nn.TransformerEncoder(transformer_block, num_layers=2)
         # final classifer
         self.classifier = nn.Linear(hidden_dim, 1)
-        
-    def time_embedding(self, frames, dim):
-        # each framne's position
-        positions = torch.arange(frames).unsqueeze(1).float()
-        # turning rates for each hand, a hand isone of the turning pointers on a clock face
-        speeds = torch.exp(torch.arange(0, dim, 2).float() * (-math.log(10000.0) / dim)) 
-        # how far each hand has turned at each frame
-        angles = positions * speeds
-        # positional encoding
-        positional_encoding = torch.zeros(frames, dim)
-        positional_encoding[:, 0::2] = torch.sin(angles)
-        positional_encoding[:, 1::2] = torch.cos(angles)
-        
-        return positional_encoding
-    
+
     def forward(self, input_tensor, patch=None):
-        # position_tokens = time_embedding()
         z = self.first_layer(input_tensor)
-        position_token = self.time_embedding(z.shape[0], 256).to(z.device)
-        # the position token is [T, 258], each row represents a frame's position information
-        # in specific, a speicific pattern of sine and cosine values for a frame 
-        frame_tokens = z + position_token
+        # the position token is [T, hidden_dim], each row represents a frame's position information
+        # in specific, a speicific pattern of sine and cosine values for a frame
+        position_token = sinusoidal_positions(z.shape[0], self.hidden_dim, device=z.device)
         # frame tokens now hold both what the frame shows as well as position information
+        frame_tokens = z + position_token
         frame_and_cls_tokens = torch.cat([self.cls_video_token, frame_tokens], dim=0)
         # need to add one dimention at the front to hold label
-        # [T+1, 258] -> [1, T+1, 258]
+        # [T+1, hidden_dim] -> [1, T+1, hidden_dim]
         batched = frame_and_cls_tokens.unsqueeze(0)
-        # [1, T+1, 258] -> [T+1, 258]
+        # [1, T+1, hidden_dim] -> [T+1, hidden_dim]
         encoded = self.encoder(batched).squeeze(0)
         # we get the video logit after summarizing the cls token row into 1 number
         video_logit = self.classifier(encoded[0]).squeeze(-1)
         # similarly, we also summarize each frame's score using a classifier layer
         frame_logits = self.classifier(encoded[1:]).squeeze(-1)
         return {"video_logit": video_logit, "frame_logits": frame_logits}
-        # output = self.transformer_block(input_tensor)
-        # self.classifier(something)
+
+    def compute_loss(self, out, label, pos_weight=None):
+        # video loss: BCE on the cls token's prediction
+        loss = super().compute_loss(out, label, pos_weight)
+        # multiple-instance loss: the highest frame score should be high for polyp videos
+        # and low for normal ones (project plan, M1 step 4)
+        if self.mil_weight > 0:
+            top_frame = out["frame_logits"].max().reshape(1)
+            loss = loss + self.mil_weight * F.binary_cross_entropy_with_logits(
+                top_frame, label.reshape(1).to(top_frame.dtype), pos_weight=pos_weight)
+        return loss
