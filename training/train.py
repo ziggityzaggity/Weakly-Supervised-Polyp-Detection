@@ -165,6 +165,8 @@ def main(argv=None):
     p.add_argument("--device", default="auto")
     p.add_argument("--num_workers", type=int, default=0)
     p.add_argument("--eval_test", action="store_true", help="also save test predictions at the end")
+    p.add_argument("--eval_splits", nargs="*", default=[],
+                   help="other split names to save predictions for at the end (e.g. loc)")
     args = p.parse_args(argv)
 
     set_seed(args.seed)
@@ -239,6 +241,9 @@ def main(argv=None):
     if args.eval_test:
         test_records = predict(model, dataset("test", eval_transform), device, args.num_workers)
         torch.save(test_records, os.path.join(args.out, "predictions_test.pt"))
+    for split in args.eval_splits:
+        torch.save(predict(model, dataset(split, eval_transform), device, args.num_workers),
+                   os.path.join(args.out, f"predictions_{split}.pt"))
     print(f"best epoch {best_epoch}, val AUROC {best[0]:.4f}; saved to {args.out}")
     return best[0]
 
