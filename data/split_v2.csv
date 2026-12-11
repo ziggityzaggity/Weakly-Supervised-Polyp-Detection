@@ -1,0 +1,298 @@
+video,source,split,label,frame_labels,path,note,stride
+Test/101,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/101,,25
+Test/102,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/102,,25
+Test/103,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/103,,25
+Test/104,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/104,,25
+Test/105,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/105,,25
+Test/106,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/106,,25
+Test/107,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/107,,25
+Test/108,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/108,,25
+Test/109,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/109,,25
+Test/110,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/110,,25
+Test/111,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/111,,25
+Test/112,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/112,,25
+Test/113,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/113,,25
+Test/114,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/114,,25
+Test/115,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/115,,25
+Test/116,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/116,,25
+Test/117,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/117,,25
+Test/118,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/118,,25
+Test/119,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/119,,25
+Test/120,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/120,,25
+Test/121,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/121,,25
+Test/122,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/122,,25
+Test/123,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/123,,25
+Test/124,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/124,,25
+Test/125,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/125,,25
+Test/126,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/126,,25
+Test/127,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/127,,25
+Test/128,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/128,,25
+Test/129,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/129,,25
+Test/130,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/130,,25
+Test/131,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/131,,25
+Test/132,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/132,,25
+Test/133,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/133,,25
+Test/134,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/134,,25
+Test/135,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/135,,25
+Test/136,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/136,,25
+Test/137,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/137,,25
+Test/138,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/138,,25
+Test/139,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/139,,25
+Test/140,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/140,,25
+Test/141,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/141,,25
+Test/142,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/142,,25
+Test/143,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/143,,25
+Test/144,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/144,,25
+Test/145,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/145,,25
+Test/146,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/146,,25
+Test/147,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/147,,25
+Test/148,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/148,,25
+Test/149,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/149,,25
+Test/150,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/150,,25
+Test/151,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/151,,25
+Test/152,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/152,,25
+Test/153,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/153,,25
+Test/154,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/154,,25
+Test/155,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/155,,25
+Test/156,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/156,,25
+Test/157,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/157,,25
+Test/158,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/158,,25
+Test/159,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/159,,25
+Test/160,LDPolypVideo-labelled,test,1,boxes,Test.rar:Test/Images/160,,25
+TrainValid/1,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/1,,25
+TrainValid/2,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/2,,25
+TrainValid/3,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/3,,25
+TrainValid/4,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/4,,25
+TrainValid/5,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/5,,25
+TrainValid/6,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/6,,25
+TrainValid/7,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/7,,25
+TrainValid/8,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/8,,25
+TrainValid/9,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/9,,25
+TrainValid/10,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/10,,25
+TrainValid/11,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/11,,25
+TrainValid/12,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/12,,25
+TrainValid/13,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/13,,25
+TrainValid/14,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/14,,25
+TrainValid/15,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/15,,25
+TrainValid/16,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/16,,25
+TrainValid/17,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/17,,25
+TrainValid/18,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/18,,25
+TrainValid/19,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/19,,25
+TrainValid/20,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/20,,25
+TrainValid/21,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/21,,25
+TrainValid/22,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/22,,25
+TrainValid/23,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/23,,25
+TrainValid/24,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/24,,25
+TrainValid/25,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/25,,25
+TrainValid/26,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/26,,25
+TrainValid/27,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/27,,25
+TrainValid/28,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/28,,25
+TrainValid/29,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/29,,25
+TrainValid/30,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/30,,25
+TrainValid/31,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/31,,25
+TrainValid/32,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/32,,25
+TrainValid/33,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/33,,25
+TrainValid/34,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/34,,25
+TrainValid/35,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/35,,25
+TrainValid/36,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/36,,25
+TrainValid/37,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/37,,25
+TrainValid/38,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/38,,25
+TrainValid/39,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/39,,25
+TrainValid/40,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/40,,25
+TrainValid/41,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/41,,25
+TrainValid/42,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/42,,25
+TrainValid/43,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/43,,25
+TrainValid/44,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/44,,25
+TrainValid/45,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/45,,25
+TrainValid/46,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/46,,25
+TrainValid/47,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/47,,25
+TrainValid/48,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/48,,25
+TrainValid/49,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/49,,25
+TrainValid/50,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/50,,25
+TrainValid/51,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/51,,25
+TrainValid/52,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/52,,25
+TrainValid/53,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/53,,25
+TrainValid/54,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/54,,25
+TrainValid/55,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/55,,25
+TrainValid/56,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/56,,25
+TrainValid/57,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/57,,25
+TrainValid/58,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/58,,25
+TrainValid/59,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/59,,25
+TrainValid/60,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/60,,25
+TrainValid/61,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/61,,25
+TrainValid/62,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/62,,25
+TrainValid/63,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/63,,25
+TrainValid/64,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/64,,25
+TrainValid/65,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/65,,25
+TrainValid/66,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/66,,25
+TrainValid/67,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/67,,25
+TrainValid/68,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/68,,25
+TrainValid/69,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/69,,25
+TrainValid/70,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/70,,25
+TrainValid/71,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/71,,25
+TrainValid/72,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/72,,25
+TrainValid/73,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/73,,25
+TrainValid/74,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/74,,25
+TrainValid/75,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/75,,25
+TrainValid/76,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/76,,25
+TrainValid/77,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/77,,25
+TrainValid/78,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/78,,25
+TrainValid/79,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/79,,25
+TrainValid/80,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/80,,25
+TrainValid/81,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/81,,25
+TrainValid/82,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/82,,25
+TrainValid/83,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/83,,25
+TrainValid/84,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/84,,25
+TrainValid/85,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/85,,25
+TrainValid/86,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/86,,25
+TrainValid/87,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/87,,25
+TrainValid/88,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/88,,25
+TrainValid/89,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/89,,25
+TrainValid/90,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/90,,25
+TrainValid/91,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/91,,25
+TrainValid/92,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/92,,25
+TrainValid/93,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/93,,25
+TrainValid/94,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/94,,25
+TrainValid/95,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/95,,25
+TrainValid/96,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/96,,25
+TrainValid/97,LDPolypVideo-labelled,val,1,boxes,TrainValid.rar:TrainValid/Images/97,,25
+TrainValid/98,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/98,,25
+TrainValid/99,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/99,,25
+TrainValid/100,LDPolypVideo-labelled,train,1,boxes,TrainValid.rar:TrainValid/Images/100,,25
+1_1.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_1.avi,,1
+1_2.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_2.avi,,1
+1_3.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_3.avi,,1
+1_4.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_4.avi,,1
+1_5.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_5.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_6.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_6.avi,,1
+1_7.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_7.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_8.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_8.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_9.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_9.avi,,1
+1_10.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_10.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_11.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_11.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_12.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_12.avi,,1
+1_13.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_13.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_14.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_14.avi,,1
+1_15.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_15.avi,,1
+1_16.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_16.avi,,1
+1_17.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_17.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_18.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_18.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_19.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_19.avi,,1
+1_20.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_20.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_21.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_21.avi,,1
+1_22.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_22.avi,,1
+1_23.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_23.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_24.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_24.avi,,1
+1_25.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_25.avi,,1
+1_26.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_26.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_27.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_27.avi,,1
+1_28.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_28.avi,,1
+1_29.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_29.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_30.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_30.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_31.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_31.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_32.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_32.avi,,1
+1_33.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_33.avi,,1
+1_34.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_34.avi,,1
+1_35.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_35.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_36.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_36.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+1_37.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_37.avi,,1
+1_38.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_38.avi,,1
+1_39.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_39.avi,,1
+1_40.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_40.avi,,1
+1_41.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_41.avi,,1
+1_42.avi,LDPolypVideo-presence,unused,1,none,pos_videos/videos with polyps/1_42.avi,"v2: no frame labels, polyp may be outside the length-matched window",1
+0_1.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_1.avi,,1
+0_2.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_2.avi,,1
+0_3.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_3.avi,,1
+0_4.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_4.avi,,1
+0_5.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_5.avi,,1
+0_6.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_6.avi,,1
+0_7.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_7.avi,,1
+0_8.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_8.avi,,1
+0_9.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_9.avi,,1
+0_10.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_10.avi,,1
+0_11.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_11.avi,,1
+0_12.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_12.avi,,1
+0_13.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_13.avi,,1
+0_14.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_14.avi,,1
+0_15.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_15.avi,,1
+0_16.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_16.avi,,1
+0_17.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_17.avi,,1
+0_18.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_18.avi,,1
+0_19.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_19.avi,,1
+0_20.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_20.avi,,1
+0_21.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_21.avi,,1
+0_22.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_22.avi,,1
+0_23.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_23.avi,,1
+0_24.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_24.avi,,1
+0_25.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_25.avi,,1
+0_26.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_26.avi,,1
+0_27.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_27.avi,,1
+0_28.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_28.avi,,1
+0_29.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_29.avi,,1
+0_30.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_30.avi,,1
+0_31.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_31.avi,,1
+0_32.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_32.avi,,1
+0_33.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_33.avi,,1
+0_34.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_34.avi,,1
+0_35.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_35.avi,,1
+0_36.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_36.avi,,1
+0_37.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_37.avi,,1
+0_38.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_38.avi,,1
+0_39.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_39.avi,,1
+0_40.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_40.avi,,1
+0_41.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_41.avi,,1
+0_42.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_42.avi,,1
+0_43.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_43.avi,,1
+0_44.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_44.avi,,1
+0_45.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_45.avi,,1
+0_46.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_46.avi,,1
+0_47.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_47.avi,,1
+0_48.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_48.avi,,1
+0_49.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_49.avi,,1
+0_50.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_50.avi,,1
+0_51.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_51.avi,,1
+0_52.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_52.avi,,1
+0_53.avi,LDPolypVideo-presence,val,0,all-negative,neg_videos/videos without polyps/0_53.avi,,1
+0_54.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_54.avi,,1
+0_55.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_55.avi,,1
+0_56.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_56.avi,,1
+0_57.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_57.avi,,1
+0_58.avi,LDPolypVideo-presence,train,0,all-negative,neg_videos/videos without polyps/0_58.avi,,1
+0_59.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_59.avi,,1
+0_60.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_60.avi,,1
+0_61.avi,LDPolypVideo-presence,test,0,all-negative,neg_videos/videos without polyps/0_61.avi,,1
+31b7276b-da32-4ea4-ac8c-f8ebdb62931f.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/31b7276b-da32-4ea4-ac8c-f8ebdb62931f.avi,"tier B, checked by eye: blind end",1
+44c8c58b-e226-4f10-adf4-b8f91b71c476.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/44c8c58b-e226-4f10-adf4-b8f91b71c476.avi,"tier B, checked by eye: cecum",1
+164c76bd-cf72-46f6-a643-ddfecb6448d7.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/164c76bd-cf72-46f6-a643-ddfecb6448d7.avi,"tier B, checked by eye: cecum ileocecal valve",1
+f1dfa843-1e53-4a5d-b3b1-d29dc08e968a.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/f1dfa843-1e53-4a5d-b3b1-d29dc08e968a.avi,tier A: Normal colon,1
+c205ec73-4652-4f91-8711-ddb6a50e1d16.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/c205ec73-4652-4f91-8711-ddb6a50e1d16.avi,tier A: normal colon,1
+bd3787db-19c6-41f0-a28e-08b6360ce104.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/bd3787db-19c6-41f0-a28e-08b6360ce104.avi,tier A: normal colon,1
+31573497-b434-4c27-86ba-a53a65d5f9ce.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/31573497-b434-4c27-86ba-a53a65d5f9ce.avi,tier A: normal colon,1
+33143cb2-a5ef-4bab-b25e-148a8076e5dd.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/33143cb2-a5ef-4bab-b25e-148a8076e5dd.avi,tier A: normal colon,1
+5b87e720-5dfa-42b8-95bc-e40202be7404.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/5b87e720-5dfa-42b8-95bc-e40202be7404.avi,tier A: normal colon,1
+3efa7595-36f6-40a7-8d1f-96a59a069937.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/3efa7595-36f6-40a7-8d1f-96a59a069937.avi,tier A: Normal colon,1
+da5d2629-3a74-4ec0-9ace-57dbc6ebddad.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/da5d2629-3a74-4ec0-9ace-57dbc6ebddad.avi,tier A: normal mucosa colon,1
+17241dcf-de85-461d-9435-f5134035aacb.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/17241dcf-de85-461d-9435-f5134035aacb.avi,"tier A: normal mucosa, BBPS 2",1
+05a868ca-4a74-49d6-8769-b0d62d828d95.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/05a868ca-4a74-49d6-8769-b0d62d828d95.avi,"tier C, no polyp but other finding: moving worms",1
+8120fd0a-929a-4e76-8ffa-110111675154.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/8120fd0a-929a-4e76-8ffa-110111675154.avi,"tier C, no polyp but other finding: moving worms",1
+3c46c5c1-b449-4ecf-8460-42bdf056f270.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/3c46c5c1-b449-4ecf-8460-42bdf056f270.avi,"tier C, no polyp but other finding: stent removal",1
+fc79c489-b358-4368-b965-330615af73d4.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/fc79c489-b358-4368-b965-330615af73d4.avi,"tier C, no polyp but other finding: ulcerative colitis",1
+c0c32324-044a-4881-82ce-3494409e57e9.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/c0c32324-044a-4881-82ce-3494409e57e9.avi,"tier C, no polyp but other finding: stent removal",1
+3887da5f-0673-4769-84b0-e67fcddf1630.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/3887da5f-0673-4769-84b0-e67fcddf1630.avi,"tier C, no polyp but other finding: stent removal colon",1
+0df6a544-da6e-42db-97df-393c5bc99441.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/0df6a544-da6e-42db-97df-393c5bc99441.avi,"tier C, no polyp but other finding: inflamation",1
+fa4e7f55-98da-42aa-8e1d-c34327b3358c.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/fa4e7f55-98da-42aa-8e1d-c34327b3358c.avi,"tier C, no polyp but other finding: stent removal colon",1
+5b18133d-a1ef-48ee-9de0-dc5d2a84933c.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/5b18133d-a1ef-48ee-9de0-dc5d2a84933c.avi,"tier C, no polyp but other finding: cavity of anastomotic leak",1
+39f4b14e-ad62-447d-b530-b94a7f225d57.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/39f4b14e-ad62-447d-b530-b94a7f225d57.avi,"tier C, no polyp but other finding: stenosis",1
+ae68bef5-8ca4-42fd-a275-d34ee4ea8c14.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/ae68bef5-8ca4-42fd-a275-d34ee4ea8c14.avi,"tier C, no polyp but other finding: colitis, chromoendoscopy",1
+8f9e4085-98c4-4f69-99e6-3945dda43c05.avi,HyperKvasir,val,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/8f9e4085-98c4-4f69-99e6-3945dda43c05.avi,"tier C, no polyp but other finding: colonic anastomosis",1
+3f450a06-3397-48ed-ab27-5bd184af2862.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/3f450a06-3397-48ed-ab27-5bd184af2862.avi,"tier C, no polyp but other finding: stool",1
+9bdfbfa0-7497-40cb-8a71-d4ed5279ad49.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/9bdfbfa0-7497-40cb-8a71-d4ed5279ad49.avi,"tier C, no polyp but other finding: ulcerative colitis",1
+9f535876-50aa-43ce-ab3a-e698f3deaa68.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/9f535876-50aa-43ce-ab3a-e698f3deaa68.avi,"tier C, no polyp but other finding: stented colonic stenosis",1
+0c35ad30-14c3-4ab9-b60b-b421e568a921.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/0c35ad30-14c3-4ab9-b60b-b421e568a921.avi,"tier C, no polyp but other finding: worms in colon",1
+44f1e701-2d9a-4f25-a5a8-424bb549844d.avi,HyperKvasir,test,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/44f1e701-2d9a-4f25-a5a8-424bb549844d.avi,"tier C, no polyp but other finding: colonic anastomosis",1
+b2bf57d2-e9c9-45a7-856b-fd45574b0f94.avi,HyperKvasir,train,0,all-negative,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/b2bf57d2-e9c9-45a7-856b-fd45574b0f94.avi,"tier C, no polyp but other finding: collitis",1
+a0c1ba13-04d5-4f64-86ba-b21c5cfe5bbb.avi,HyperKvasir,excluded,0,none,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/a0c1ba13-04d5-4f64-86ba-b21c5cfe5bbb.avi,exact duplicate of 44c8c58b,1
+77a36cd1-cfcd-4ae9-be35-1f7999c7b618.avi,HyperKvasir,excluded,0,none,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/77a36cd1-cfcd-4ae9-be35-1f7999c7b618.avi,"blurry, 2 s, cannot confirm colon",1
+4b57beb2-5738-4ec5-822b-1b034da9323e.avi,HyperKvasir,excluded,0,none,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/4b57beb2-5738-4ec5-822b-1b034da9323e.avi,blood and instrument in view,1
+3f96784d-21ca-4868-a0af-c247628dbaf9.avi,HyperKvasir,excluded,0,none,hyper-kvasir-videos.zip:hyper-kvasir-videos/videos/3f96784d-21ca-4868-a0af-c247628dbaf9.avi,cannot confirm colon,1

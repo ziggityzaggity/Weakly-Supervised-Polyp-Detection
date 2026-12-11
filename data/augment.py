@@ -8,6 +8,7 @@ temporal crop can cut them all out while the label stays 1. Keep min_frac high
 (default 0.7) unless you know where the polyps are.
 """
 import random
+import zlib
 
 import torch
 
@@ -78,3 +79,31 @@ def build_train_transform(crop_min_frac=0.7, max_frames=None, frame_dropout=0.1)
     crop = TemporalCrop(crop_min_frac, max_frames) if (crop_min_frac < 1.0 or max_frames) else None
     drop = FrameDropout(frame_dropout) if frame_dropout > 0 else None
     return Compose([crop, drop])
+
+
+class LengthMatchedWindow:
+    """Cut every video to a short window so that length says nothing about the label.
+
+    Annotated clips (source == clip_source) keep min(T, max_len) frames. Every other video gets
+    a window whose length is drawn from those clips' lengths (`lengths`), so both classes have the
+    same length distribution. train=True: random length and start. train=False: a fixed length
+    per video (seeded by its id) and a centred start, so evaluation is reproducible.
+    """
+
+    def __init__(self, lengths, max_len=8, clip_source="LDPolypVideo-labelled", train=True):
+        if not lengths:
+            raise ValueError("need the clip lengths to match against")
+        self.pool = sorted(min(int(n), max_len) for n in lengths)
+        self.max_len, self.clip_source, self.train = max_len, clip_source, train
+
+    def __call__(self, sample):
+        T = sample["cls"].shape[0]
+        rng = random if self.train else random.Random(zlib.crc32(sample["video_id"].encode()))
+        if sample.get("source") == self.clip_source:
+            length = min(T, self.max_len)
+        else:
+            length = min(T, rng.choice(self.pool))
+        if length == T:
+            return sample
+        start = rng.randint(0, T - length) if self.train else (T - length) // 2
+        return select_frames(sample, torch.arange(start, start + length))

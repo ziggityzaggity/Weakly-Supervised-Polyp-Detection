@@ -4,6 +4,8 @@ Inputs on disk:
   split_csv     columns: video, source, label, split, frame_labels
                 frame_labels is "boxes" (val/test videos with box annotations),
                 "all-negative" (polyp-free videos, every frame is 0) or "none" (presence label only)
+                optional column stride: keep every stride-th frame (e.g. 25 brings a 25 fps clip
+                to the 1 fps of the other videos); missing or empty = 1
   features_dir  one {video with "/" -> "_"}.pt per video: {"cls", "patch", "label"}
                 (made by extract_features_for_all_videos.py, or downloaded from Hugging Face)
   ann_dir       one {video with "/" -> "_"}.pt per "boxes" video: {"frame_labels", "boxes", "patch_mask"}
@@ -35,7 +37,7 @@ def _load(path):
 class VideoFeatureDataset(Dataset):
 
     def __init__(self, split_csv, features_dir, split_name, ann_dir=None,
-                 load_patches=True, transform=None):
+                 load_patches=True, transform=None, random_phase=False):
         with open(split_csv, mode="r", newline="", encoding="utf-8") as file:
             self.rows = [row for row in csv.DictReader(file) if row["split"] == split_name]
         if not self.rows:
@@ -45,6 +47,8 @@ class VideoFeatureDataset(Dataset):
         self.ann_dir = ann_dir
         self.load_patches = load_patches
         self.transform = transform
+        # with stride > 1: random first frame while training, the middle one otherwise (reproducible)
+        self.random_phase = random_phase
 
     def __len__(self):
         return len(self.rows)
@@ -55,9 +59,12 @@ class VideoFeatureDataset(Dataset):
     def __getitem__(self, i):
         row = self.rows[i]
         data = _load(os.path.join(self.features_dir, video_file_name(row["video"])))
-        cls = data["cls"].float()
-        T = cls.shape[0]
-        patch = data["patch"].float() if self.load_patches else None
+        T = data["cls"].shape[0]
+        stride = int(row.get("stride") or 1)
+        phase = random.randrange(stride) if self.random_phase else stride // 2
+        idx = torch.arange(min(phase, T - 1), T, stride)
+        cls = data["cls"][idx].float()
+        patch = data["patch"][idx].float() if self.load_patches else None
 
         frame_labels = patch_mask = boxes = None
         kind = row.get("frame_labels", "none")
@@ -65,19 +72,22 @@ class VideoFeatureDataset(Dataset):
             if self.ann_dir is None:
                 raise ValueError(f"{row['video']} has box labels but no ann_dir was given")
             ann = torch.load(os.path.join(self.ann_dir, video_file_name(row["video"])), map_location="cpu")
-            frame_labels, patch_mask, boxes = ann["frame_labels"].long(), ann["patch_mask"].bool(), ann["boxes"]
-            if len(frame_labels) != T:
-                raise ValueError(f"{row['video']}: {T} feature frames but {len(frame_labels)} annotated frames")
+            if len(ann["frame_labels"]) != T:
+                raise ValueError(f"{row['video']}: {T} feature frames but {len(ann['frame_labels'])} annotated frames")
+            frame_labels, patch_mask = ann["frame_labels"][idx].long(), ann["patch_mask"][idx].bool()
+            boxes = [ann["boxes"][i] for i in idx.tolist()]
         elif kind == "all-negative":
-            frame_labels = torch.zeros(T, dtype=torch.long)
-            patch_mask = torch.zeros(T, N_PATCHES, dtype=torch.bool)
-            boxes = [torch.zeros(0, 4) for _ in range(T)]
+            n = len(idx)
+            frame_labels = torch.zeros(n, dtype=torch.long)
+            patch_mask = torch.zeros(n, N_PATCHES, dtype=torch.bool)
+            boxes = [torch.zeros(0, 4) for _ in range(n)]
 
         sample = {
             "video_id": row["video"],
             "cls": cls,
             "patch": patch,
             "label": torch.tensor(float(row["label"])),
+            "source": row.get("source", ""),
             "frame_labels": frame_labels,
             "patch_mask": patch_mask,
             "boxes": boxes,

@@ -26,8 +26,8 @@ def synchronize(device):
 def attention_flops(model, name, n_frames):
     """Estimate QK^T and AV FLOPs, counting multiply-add as two FLOPs.
 
-    The current M2 pools selected patches within each frame before temporal
-    attention. M2 and the frame transformer therefore use T+1 tokens.
+    The frame transformer and M2 with token_mode="frame" attend over T+1 tokens;
+    M2 with token_mode="patch" (default) attends over T*k+1 tokens.
     Excludes projections, softmax, FFN, patch scorer/pool, and DINOv2.
     ABMIL's weighted pooling is not pairwise self-attention.
     """
@@ -41,7 +41,8 @@ def attention_flops(model, name, n_frames):
         return sum(4 * (w * 256 + 1) ** 2 * layer.self_attn.embed_dim for layer in layers for w in windows)
     if name not in ("frame_transformer", "m2", "random_k", "norm_k"):
         raise ValueError(f"Check the attention sequence length for new model {name}")
-    length = n_frames + 1
+    per_frame = model.k if getattr(model, "token_mode", "frame") == "patch" else 1
+    length = n_frames * per_frame + 1
     layers = [m for m in model.modules() if isinstance(m, torch.nn.TransformerEncoderLayer)]
     return sum(4 * length**2 * layer.self_attn.embed_dim for layer in layers)
 

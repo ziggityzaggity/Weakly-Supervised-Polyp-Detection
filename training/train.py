@@ -22,7 +22,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from data.augment import build_train_transform
+from data.augment import Compose, LengthMatchedWindow, build_train_transform
 from evaluation.evaluation import evaluate
 from interfaces import run_model
 from data.loader import VideoFeatureDataset, stratified_subset
@@ -104,6 +104,7 @@ def model_kwargs_from_args(args):
             kwargs["aux_weight"] = args.aux_weight
         if args.use_cls:
             kwargs["use_cls"] = True
+        kwargs["token_mode"] = args.m2_tokens
     if args.model in ("mean", "max", "abmil", "frame_transformer") and args.hidden_dim is not None:
         kwargs["hidden_dim"] = args.hidden_dim
     if args.model == "frame_transformer" and args.mil_weight is not None:
@@ -111,10 +112,19 @@ def model_kwargs_from_args(args):
     return kwargs
 
 
+def clip_lengths(args):
+    """1 fps lengths of the annotated training clips, the target length distribution for --window."""
+    ds = VideoFeatureDataset(args.split_csv, args.features_dir, "train", ann_dir=args.ann_dir, load_patches=False)
+    return [ds[i]["cls"].shape[0] for i, row in enumerate(ds.rows) if row["source"] == "LDPolypVideo-labelled"]
+
+
 def load_checkpoint(path, device="cpu"):
     """Rebuild a trained model from best.pt (for evaluation scripts)."""
     ckpt = torch.load(path, map_location=device)
-    model = build_model(ckpt["model_name"], **ckpt["model_kwargs"])
+    kwargs = dict(ckpt["model_kwargs"])
+    if ckpt["model_name"] in ("m2", "random_k", "norm_k"):
+        kwargs.setdefault("token_mode", "frame")   # checkpoints from before token_mode existed
+    model = build_model(ckpt["model_name"], **kwargs)
     model.load_state_dict(ckpt["state_dict"])
     return model.to(device).eval(), ckpt
 
@@ -129,6 +139,8 @@ def main(argv=None):
     p.add_argument("--k", type=int, default=8)
     p.add_argument("--aux_weight", type=float, default=None, help="M2 scorer loss weight (default 0.5)")
     p.add_argument("--use_cls", action="store_true", help="M2: also feed each frame's CLS token")
+    p.add_argument("--m2_tokens", choices=["patch", "frame"], default="patch",
+                   help="M2: attend over all T*k kept patches (patch) or one pooled token per frame (frame)")
     p.add_argument("--hidden_dim", type=int, default=None, help="M1 models: hidden width (default: model's own)")
     p.add_argument("--mil_weight", type=float, default=None,
                    help="frame_transformer: weight of the MIL loss on the top frame score (default 0.5)")
@@ -143,6 +155,9 @@ def main(argv=None):
     p.add_argument("--crop_min_frac", type=float, default=0.7, help="1.0 turns temporal crop off")
     p.add_argument("--max_frames", type=int, default=None, help="cap on training frames per video")
     p.add_argument("--frame_dropout", type=float, default=0.1, help="0 turns frame dropout off")
+    p.add_argument("--window", type=int, default=0,
+                   help="length-matched windows of at most this many frames (0 = whole videos); "
+                        "use with a split CSV whose stride column brings every video to 1 fps")
     p.add_argument("--select", choices=["val_auroc", "last"], default="val_auroc",
                    help="checkpoint to keep: best val AUROC (with early stopping) or the last epoch "
                         "(no early stopping; use when val AUROC saturates early)")
@@ -163,14 +178,22 @@ def main(argv=None):
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"{args.model} {model_kwargs}: {n_params / 1e6:.2f}M parameters on {device}")
 
-    def dataset(split, transform=None):
+    def dataset(split, transform=None, random_phase=False):
         return VideoFeatureDataset(args.split_csv, args.features_dir, split, ann_dir=args.ann_dir,
-                                   load_patches=model.uses_patches, transform=transform)
+                                   load_patches=model.uses_patches, transform=transform,
+                                   random_phase=random_phase)
 
-    train_full = dataset("train", build_train_transform(args.crop_min_frac, args.max_frames, args.frame_dropout))
+    augment = build_train_transform(args.crop_min_frac, args.max_frames, args.frame_dropout)
+    eval_transform = None
+    if args.window > 0:
+        lengths = clip_lengths(args)
+        augment = Compose([LengthMatchedWindow(lengths, args.window, train=True), augment])
+        eval_transform = LengthMatchedWindow(lengths, args.window, train=False)
+        print(f"length-matched windows: <= {args.window} frames, {len(lengths)} training clips")
+    train_full = dataset("train", augment, random_phase=True)
     train_idx = stratified_subset(train_full, args.train_fraction, seed=args.seed)
     train_set = Subset(train_full, train_idx)
-    val_set = dataset("val")
+    val_set = dataset("val", eval_transform)
     train_labels = [train_full.labels()[i] for i in train_idx]
     n_pos = sum(train_labels)
     print(f"train {len(train_set)} videos ({int(n_pos)} positive), val {len(val_set)}")
@@ -214,7 +237,7 @@ def main(argv=None):
     model, _ = load_checkpoint(ckpt_path, device)
     torch.save(predict(model, val_set, device, args.num_workers), os.path.join(args.out, "predictions_val.pt"))
     if args.eval_test:
-        test_records = predict(model, dataset("test"), device, args.num_workers)
+        test_records = predict(model, dataset("test", eval_transform), device, args.num_workers)
         torch.save(test_records, os.path.join(args.out, "predictions_test.pt"))
     print(f"best epoch {best_epoch}, val AUROC {best[0]:.4f}; saved to {args.out}")
     return best[0]

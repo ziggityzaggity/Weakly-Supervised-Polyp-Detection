@@ -56,18 +56,27 @@ class TopKPatchTransformer(VideoModel):
     uses_patches = True
 
     def __init__(self, k=8, selector="learned", input_dim=CLS_DIM, d_model=256, nhead=4,
-                 num_layers=2, dim_feedforward=512, dropout=0.2, aux_weight=0.5, use_cls=False):
+                 num_layers=2, dim_feedforward=512, dropout=0.2, aux_weight=0.5, use_cls=False,
+                 token_mode="patch"):
         super().__init__()
         if selector not in ("learned", "random", "norm"):
             raise ValueError(f"unknown selector {selector!r}")
         if not 1 <= k <= N_PATCHES:
             raise ValueError(f"k must be in 1..{N_PATCHES}")
+        if token_mode not in ("patch", "frame"):
+            raise ValueError(f"unknown token_mode {token_mode!r}")
         self.k, self.selector, self.aux_weight, self.use_cls = k, selector, aux_weight, use_cls
+        # "patch": attention over all T*k kept patch tokens (the plan's M2)
+        # "frame": the k patches of each frame are pooled first, attention over T frame tokens
+        self.token_mode = token_mode
         self.d_model = d_model
 
         self.scorer = PatchScorer(input_dim) if selector == "learned" else None
         self.patch_proj = nn.Sequential(nn.Linear(input_dim, d_model), nn.LayerNorm(d_model))
-        self.pool = AttentionPool(d_model)
+        self.pool = AttentionPool(d_model) if token_mode == "frame" else None
+        if token_mode == "patch":   # where each kept patch sits in the 16x16 grid
+            self.patch_pos = nn.Parameter(torch.zeros(N_PATCHES, d_model))
+            nn.init.normal_(self.patch_pos, std=0.02)
         # use_cls=True adds each frame's CLS token, but then the model can ignore patches entirely
         self.cls_proj = nn.Linear(input_dim, d_model) if use_cls else None
 
@@ -100,17 +109,24 @@ class TopKPatchTransformer(VideoModel):
         if scores is not None:
             kept_scores = scores.gather(1, idx)                                # [T, k]
             h = h * torch.sigmoid(kept_scores).unsqueeze(-1)
-        frame_tokens = self.pool(h)                                            # [T, d]
-        if self.cls_proj is not None:
-            frame_tokens = frame_tokens + self.cls_proj(cls)
-
-        frame_tokens = frame_tokens + sinusoidal_positions(T, self.d_model, patch.device)
-        x = torch.cat([self.video_token, frame_tokens], dim=0).unsqueeze(0)    # [1, T+1, d]
+        time_pos = sinusoidal_positions(T, self.d_model, patch.device)          # [T, d]
+        if self.token_mode == "frame":
+            tokens = self.pool(h)                                              # [T, d]
+            if self.cls_proj is not None:
+                tokens = tokens + self.cls_proj(cls)
+            tokens = tokens + time_pos
+        else:
+            h = h + self.patch_pos[idx] + time_pos.unsqueeze(1)                # [T, k, d]
+            if self.cls_proj is not None:
+                h = h + self.cls_proj(cls).unsqueeze(1)
+            tokens = h.reshape(T * self.k, -1)                                 # [T*k, d]
+        x = torch.cat([self.video_token, tokens], dim=0).unsqueeze(0)          # [1, n+1, d]
         x = self.temporal(x).squeeze(0)
+        frame_states = x[1:] if self.token_mode == "frame" else x[1:].reshape(T, self.k, -1).mean(dim=1)
 
         out = {
             "video_logit": self.video_head(x[0]).squeeze(-1),
-            "frame_logits": self.frame_head(x[1:]).squeeze(-1),
+            "frame_logits": self.frame_head(frame_states).squeeze(-1),
             "selected_patches": idx,
         }
         if scores is not None:
