@@ -37,7 +37,7 @@ def _load(path):
 class VideoFeatureDataset(Dataset):
 
     def __init__(self, split_csv, features_dir, split_name, ann_dir=None,
-                 load_patches=True, transform=None, random_phase=False):
+                 load_patches=True, transform=None, random_phase=False, max_frames=None):
         with open(split_csv, mode="r", newline="", encoding="utf-8") as file:
             self.rows = [row for row in csv.DictReader(file) if row["split"] == split_name]
         if not self.rows:
@@ -49,6 +49,9 @@ class VideoFeatureDataset(Dataset):
         self.transform = transform
         # with stride > 1: random first frame while training, the middle one otherwise (reproducible)
         self.random_phase = random_phase
+        # random contiguous window of at most max_frames (after the stride), chosen before
+        # loading, so long videos are not read in full only to be cropped
+        self.max_frames = max_frames
 
     def __len__(self):
         return len(self.rows)
@@ -63,6 +66,9 @@ class VideoFeatureDataset(Dataset):
         stride = int(row.get("stride") or 1)
         phase = random.randrange(stride) if self.random_phase else stride // 2
         idx = torch.arange(min(phase, T - 1), T, stride)
+        if self.max_frames is not None and len(idx) > self.max_frames:
+            start = random.randint(0, len(idx) - self.max_frames)
+            idx = idx[start:start + self.max_frames]
         cls = data["cls"][idx].float()
         patch = data["patch"][idx].float() if self.load_patches else None
 

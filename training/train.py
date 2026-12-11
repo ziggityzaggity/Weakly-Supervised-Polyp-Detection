@@ -180,19 +180,22 @@ def main(argv=None):
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"{args.model} {model_kwargs}: {n_params / 1e6:.2f}M parameters on {device}")
 
-    def dataset(split, transform=None, random_phase=False):
+    def dataset(split, transform=None, random_phase=False, max_frames=None):
         return VideoFeatureDataset(args.split_csv, args.features_dir, split, ann_dir=args.ann_dir,
                                    load_patches=model.uses_patches, transform=transform,
-                                   random_phase=random_phase)
+                                   random_phase=random_phase, max_frames=max_frames)
 
-    augment = build_train_transform(args.crop_min_frac, args.max_frames, args.frame_dropout)
+    # with no fractional crop, the max_frames window is cut in the loader (same result, less I/O)
+    cap_in_loader = args.max_frames if (args.crop_min_frac >= 1.0 and args.window == 0) else None
+    augment = build_train_transform(args.crop_min_frac, None if cap_in_loader else args.max_frames,
+                                    args.frame_dropout)
     eval_transform = None
     if args.window > 0:
         lengths = clip_lengths(args)
         augment = Compose([LengthMatchedWindow(lengths, args.window, train=True), augment])
         eval_transform = LengthMatchedWindow(lengths, args.window, train=False)
         print(f"length-matched windows: <= {args.window} frames, {len(lengths)} training clips")
-    train_full = dataset("train", augment, random_phase=True)
+    train_full = dataset("train", augment, random_phase=True, max_frames=cap_in_loader)
     train_idx = stratified_subset(train_full, args.train_fraction, seed=args.seed)
     train_set = Subset(train_full, train_idx)
     val_set = dataset("val", eval_transform)
