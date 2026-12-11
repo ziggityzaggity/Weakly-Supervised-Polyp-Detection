@@ -1,4 +1,4 @@
-"""Run once on the server: turn LDPolypVideo box annotations into per-frame labels for val/test.
+"""Run once: turn LDPolypVideo box annotations into per-frame labels for val/test.
 
 For every split row with frame_labels == "boxes", this writes ANN_OUTPUT_ROOT/{video}.pt:
   frame_labels  int64 [T]       1 if the frame has at least one box
@@ -9,10 +9,16 @@ For every split row with frame_labels == "boxes", this writes ANN_OUTPUT_ROOT/{v
 Frames are matched to annotation files by file name, in the same sorted order that
 extract_folder_frames() used, so frame t here is frame t in the cached features.
 
+Paths default to the old medcvr server layout; override them on any other machine:
+  python -m extraction.build_frame_annotations --labelled_root LDPolypVideo_raw \
+      --split_csv split.csv --out frame_annotations
+where labelled_root holds {Test,TrainValid}/Images/{number}/*.jpg (and Annotations/, unless --ann_root).
+
 ASSUMPTION to check on one video: each annotation .txt is
   line 1: number of boxes n
   next n lines: x1 y1 x2 y2 in original image pixels
 """
+import argparse
 import csv
 import os
 from pathlib import Path
@@ -21,11 +27,12 @@ import cv2
 import numpy as np
 import torch
 
-from extraction.extract_features_for_all_videos import DATASET_ROOT, SPLIT_PATH, build_path
+from extraction.extract_features_for_all_videos import DATASET_ROOT, SPLIT_PATH
 from extraction.extract_video import crop_box_from_grays
 from data.loader import boxes_to_224, boxes_to_patch_mask, video_file_name
 
 ANN_ROOT = os.path.join(DATASET_ROOT, "LDPolypVideo", "ann")   # {set}/Annotations/{number}/*.txt
+LABELLED_ROOT = os.path.join(DATASET_ROOT, "LDPolypVideo", "labelled")  # {set}/Images/{number}/*.jpg
 ANN_OUTPUT_ROOT = "/home/medcvr/frame_annotations"
 
 
@@ -43,10 +50,13 @@ def crop_box_like_extraction(image_paths, num_samples=10):
     return crop_box_from_grays(grays)
 
 
-def build_one(row):
-    image_paths = sorted(Path(build_path(row)).glob("*.jpg"))
+def build_one(row, labelled_root=LABELLED_ROOT, ann_root=ANN_ROOT):
     set_name, number = row["video"].split("/")
-    ann_folder = Path(ANN_ROOT) / set_name / "Annotations" / number
+    # same folder and frame order as extract_features_for_all_videos.extract_folder_frames
+    image_paths = sorted((Path(labelled_root) / set_name / "Images" / number).glob("*.jpg"))
+    if not image_paths:
+        raise RuntimeError(f"no frames in {Path(labelled_root) / set_name / 'Images' / number}")
+    ann_folder = Path(ann_root) / set_name / "Annotations" / number
     crop_box = crop_box_like_extraction(image_paths)
 
     frame_labels, boxes, masks = [], [], []
@@ -65,13 +75,23 @@ def build_one(row):
     }
 
 
-def main():
-    Path(ANN_OUTPUT_ROOT).mkdir(parents=True, exist_ok=True)
-    rows = [r for r in csv.DictReader(open(SPLIT_PATH)) if r.get("frame_labels") == "boxes"]
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--labelled_root", default=LABELLED_ROOT, help="folder with {Test,TrainValid}/Images/")
+    p.add_argument("--ann_root", default=None, help="folder with {Test,TrainValid}/Annotations/ "
+                   "(default: --labelled_root, or the server's ann folder if --labelled_root is not given)")
+    p.add_argument("--split_csv", default=SPLIT_PATH)
+    p.add_argument("--out", default=ANN_OUTPUT_ROOT)
+    args = p.parse_args(argv)
+    ann_root = args.ann_root or (ANN_ROOT if args.labelled_root == LABELLED_ROOT else args.labelled_root)
+
+    Path(args.out).mkdir(parents=True, exist_ok=True)
+    with open(args.split_csv, newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r.get("frame_labels") == "boxes"]
     for i, row in enumerate(rows, start=1):
         try:
-            ann = build_one(row)
-            torch.save(ann, os.path.join(ANN_OUTPUT_ROOT, video_file_name(row["video"])))
+            ann = build_one(row, args.labelled_root, ann_root)
+            torch.save(ann, os.path.join(args.out, video_file_name(row["video"])))
             print(f"[{i}/{len(rows)}] {row['video']}: {len(ann['frame_labels'])} frames, "
                   f"{int(ann['frame_labels'].sum())} with polyps")
         except Exception as e:
