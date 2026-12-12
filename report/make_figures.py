@@ -124,8 +124,8 @@ def draw(ax, video_id, t, title):
 
 fig, axes = plt.subplots(1, 2, figsize=(4.6, 2.5))
 (_, v1, t1), (_, v2, t2) = cands_hit[0], cands_miss[0]
-draw(axes[0], v1, t1, f"Success: {v1}, frame {t1}")
-draw(axes[1], v2, t2, f"Failure: {v2}, frame {t2}")
+draw(axes[0], v1, t1, f"Success ({v1}, frame {t1})")
+draw(axes[1], v2, t2, f"Failure ({v2}, frame {t2})")
 fig.tight_layout(); fig.savefig(OUT / "qualitative.pdf"); fig.savefig(OUT / "qualitative.png"); plt.close(fig)
 print("qualitative:", cands_hit[0], cands_miss[0], "hit candidates", len(cands_hit), "miss candidates", len(cands_miss))
 print("figures written to", OUT)

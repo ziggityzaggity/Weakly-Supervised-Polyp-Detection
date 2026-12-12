@@ -77,7 +77,7 @@ In the annotated clips the median polyp overlaps 15 of the 256 patches of a fram
 | Regularisation | dropout 0.2 (0.1 in the patch scorer), gradient-norm clipping at 1.0, frame dropout 0.1 |
 | Schedule | up to 40 epochs, early stopping after 10 epochs without a gain in validation video AUROC, best-validation checkpoint kept |
 | Full patch attention | 8-frame clips, 20 epochs, validated every 4 epochs, patience 8 (it is about 17 times slower) |
-| Hardware | CPU only (no GPU was available); 105 runs = 21 configurations × 5 folds |
+| Hardware | CPU only (the server's GPU driver was broken and we had no admin access to repair it); 105 runs = 21 configurations × 5 folds |
 
 **Training curves** (fold 0). Training loss for M2 includes its auxiliary term, so the loss levels are not comparable across models. Validation AUROC levels off after 10–20 epochs for every model.
 
@@ -131,6 +131,10 @@ On the left (clip `Test/122`) the kept patches sit on the polyp. On the right (c
 ## Ethics
 
 These models are research prototypes and must not be used for patient care. A missed polyp (false negative) can delay a cancer diagnosis. False positives cost review time and, if frequent, lead clinicians to ignore alerts. All data come from one public dataset, which we rely on being de-identified by its authors, so performance on other hospitals, patient populations and equipment is unknown. Our main methodological warning is that a polyp benchmark built from different collections can reward a model for recognising the collection rather than the polyp. Source-matched negatives are needed before such numbers are trusted.
+
+## Use of AI assistance
+
+We used Claude Code, an AI coding assistant made by Anthropic (model Claude Opus 5.5), during this project. It helped us write and run code and train and analyse the models. It also helped us make the figures and draft and edit the report. A record of the conversation is in [this Google Doc](https://docs.google.com/document/d/1_cT3xpw70MnjXgwR_xvhub4w6Lw56cHWI6DXL-JfrvA/edit). We reviewed all of the code and the report ourselves. We gave the assistant feedback and corrections until both were in the form we wanted.
 
 ## Authors and contributions
 
