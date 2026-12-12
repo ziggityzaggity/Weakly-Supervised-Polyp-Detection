@@ -1,0 +1,259 @@
+\documentclass{article}
+
+% neurips_2026.sty comes from the official NeurIPS 2026 template; put it next to this file.
+% [preprint] prints author names (no anonymous review copy); the footer line is replaced below.
+\usepackage[preprint]{neurips_2026}
+\makeatletter
+\renewcommand{\@noticestring}{CSC413 Neural Networks and Deep Learning, final project report.}
+\makeatother
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\newcommand{\vidtok}{\texttt{[VID]}}
+
+\title{Top-$k$ Patch Selection for Weakly Supervised Polyp Detection in Colonoscopy Videos: Accuracy, Cost, and a Data-Source Shortcut}
+
+\author{%
+  Hung-Mao (Marvin) Wu \And Ali Zaki Rashid \And Christopher Skinner \\
+  University of Toronto, CSC413 Neural Networks and Deep Learning
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+A colonoscopy is a camera examination of the large bowel, and its purpose is to find and remove polyps, growths on the bowel wall that can turn into cancer. Software that flags polyps could reduce the number that doctors miss, but training such software normally needs a box drawn around every polyp in every video frame. We study \emph{weakly supervised} detection instead: each training video carries a single label saying whether a polyp appears anywhere in it. We compare two families of models built on features from DINOv2, a pretrained image model that we keep frozen (not trained further). The first (M1) uses one summary vector per frame. The second (M2) scores the 256 image patches of every frame, keeps the $k$ highest-scoring patches, and runs a transformer over the kept patches of the whole video. While building the benchmark we found that the obvious way to assemble it, with positive and negative videos taken from different sub-collections, lets a model identify the source of a video instead of the polyp. We therefore evaluate on a single-source subset of LDPolypVideo, a public colonoscopy video dataset (103 videos), with 5-fold cross-validation. Every model reaches a video-level area under the receiver operating characteristic curve (AUROC) of 0.81--0.87, but no model is significantly better than averaging frame scores (0.866). M2 with $k{=}8$ (0.854) matches full patch attention (0.828) at 21 times fewer attention operations. Its learned patch scorer, however, picks polyp patches no more often than random selection. Our results suggest that, at this data scale, the frozen features already carry most of the signal and the patch selector does not learn where the polyp is.
+\end{abstract}
+
+\section{Introduction}
+
+Colorectal cancer usually starts as a \emph{polyp}, a small growth on the inner wall of the colon (the large bowel). During a \emph{colonoscopy} a doctor (an \emph{endoscopist}) moves a flexible camera through the colon and removes the polyps they see. Polyps are easy to miss: in studies where the same patient receives two colonoscopies back to back, about one in four \emph{adenomas} (the polyp type that can become cancer) found in the second examination was missed in the first~\citep{zhao2019miss}. Missing them matters, because endoscopists who detect more adenomas have patients with fewer later cancers~\citep{corley2014adr}. Computer-aided detection, software that highlights likely polyps on the video in real time, is one response.
+
+Most polyp detectors are trained with \emph{frame-level} supervision: a person draws a bounding box around each polyp in each frame. This is expensive, and a 10-minute video recorded at 25 frames per second contains 15{,}000 frames. A far cheaper label is a single yes/no per video (``this video shows at least one polyp''). Learning from labels that are coarser than the prediction we want is called \emph{weakly supervised learning}. The video-level setting is an instance of \emph{multiple instance learning} (MIL)~\citep{dietterich1997mil}: a \emph{bag} (here, a video) is labelled positive when at least one of its \emph{instances} (here, frames or image regions) is positive, and the instance labels are never observed.
+
+A polyp typically covers a small part of a frame: in the annotated LDPolypVideo clips used here, the median polyp overlaps 15 of the 256 image patches ($6\%$) of a frame. A model that summarises each frame with one vector may therefore dilute the polyp signal. A transformer~\citep{vaswani2017attention} that attends over every patch of every frame keeps the detail, but the cost of self-attention grows with the square of the number of tokens, and a 6-minute video sampled once per second already yields $360\times256\approx92{,}000$ patch tokens. Our proposal was to place a cheap learned \emph{patch scorer} in front of the transformer, keep the $k$ highest-scoring patches of each frame, and attend only over those. If the scorer learns to find polyps, this should cut the cost by a factor of roughly $(256/k)^2$ without losing accuracy, and the selected patches would double as a coarse localisation of the polyp.
+
+This report covers the two milestones we set in our proposal. Milestone~1 (M1) builds four frame-level baselines. Milestone~2 (M2) builds the top-$k$ patch transformer and compares it against random and feature-norm patch selection and against full patch attention. Our contributions are:
+\begin{itemize}
+  \item Four M1 baselines and the M2 model with three patch-selection baselines, all on the same frozen features and training loop, evaluated with 5-fold cross-validation and bootstrap confidence intervals (Sections~\ref{sec:model} and~\ref{sec:results}).
+  \item A data-source \emph{shortcut} in the natural way of building this benchmark. When positive and negative videos come from different sub-collections, polyp-free frames alone reveal which collection a video came from (linear-probe AUROC 0.97--1.00). We replace that construction with a single-source protocol (Section~\ref{sec:data}).
+  \item A negative but informative result. All models detect polyp videos (AUROC 0.81--0.87), but none beats mean pooling of frame scores. M2 matches full patch attention at 21 times fewer attention floating-point operations, yet its patch scorer does not localise polyps better than chance (Section~\ref{sec:results}).
+\end{itemize}
+
+\section{Background and related work}
+\label{sec:background}
+
+\paragraph{Terms used in this report.}
+A \emph{token} is one input vector to a transformer. A \emph{Vision Transformer} (ViT)~\citep{dosovitskiy2021vit} cuts an image into square \emph{patches} and turns each patch into a token. It also adds one extra learned token, the \emph{CLS token} (short for ``classification''), whose output summarises the whole image. \emph{DINOv2}~\citep{oquab2024dinov2} (self-DIstillation with NO labels, version 2) is a ViT trained without human labels on 142 million images. We use its small model, \emph{ViT-S/14} (``small'' size, $14\times14$-pixel patches, about 21 million parameters). A $224\times224$ input image therefore gives $16\times16=256$ patch tokens plus one CLS token, each with 384 dimensions. \emph{AUROC} is the area under the receiver operating characteristic curve. It equals the probability that a randomly chosen positive example receives a higher score than a randomly chosen negative one: 0.5 is chance level and 1.0 is perfect ranking. \emph{FLOPs} are floating-point operations, where one multiply-add counts as two. A \emph{linear probe}~\citep{alain2016probes} is a logistic-regression classifier trained on frozen features. It measures how much information about a label the features carry.
+
+\paragraph{Weakly supervised video detection.}
+\citet{sultani2018anomaly} framed anomaly detection in surveillance video as MIL. Their training objective requires the highest-scoring segment of an anomalous video to outscore every segment of a normal video. Robust Temporal Feature Magnitude learning (RTFM)~\citep{tian2021rtfm} instead ranks segments by the L2 norm (vector length) of their features, on the premise that abnormal segments have larger feature magnitudes. This motivates our \emph{norm-$k$} baseline. Attention-based MIL (ABMIL)~\citep{ilse2018abmil} learns a weight per instance and classifies the weighted average of the instances. For polyps, Contrastive Transformer-based MIL (CTMIL)~\citep{tian2022ctmil} trains a frame-level polyp detector from video labels, using videos from two public datasets, HyperKvasir~\citep{borgli2020hyperkvasir} and LDPolypVideo~\citep{ma2021ldpolypvideo} (Section~\ref{sec:data}). We did not reproduce CTMIL (Section~\ref{sec:limitations}).
+
+\paragraph{Efficient attention over video tokens.}
+TimeSformer~\citep{bertasius2021timesformer} reduces the cost of video attention by attending over space and time in separate steps (``divided attention''). DynamicViT~\citep{rao2021dynamicvit} learns to drop uninformative tokens inside an image ViT. Spatial-Temporal Token Selection (STTS)~\citep{wang2022stts} selects informative frames and then informative regions before a video transformer. Choosing the top $k$ items is not differentiable, so these methods need a way to pass gradients to the selector. \citet{cordonnier2021patchselection} use a perturbed (noise-smoothed) top-$k$. We use a simpler gate, described in Section~\ref{sec:model}. Our M2 is closest to STTS but operates on frozen per-frame features and learns from one label per video.
+
+\paragraph{Shortcut learning.}
+A \emph{shortcut} is a feature that predicts the label in the training data but is not the intended cause~\citep{geirhos2020shortcut}. Medical imaging has well-documented cases: pneumonia classifiers that recognise the hospital that took the X-ray~\citep{zech2018confounding}, and COVID-19 classifiers that rely on text markers and image borders~\citep{degrave2021covid}. Section~\ref{sec:data} describes the shortcut we found in our benchmark.
+
+\section{Data}
+\label{sec:data}
+
+\paragraph{Source.}
+LDPolypVideo~\citep{ma2021ldpolypvideo} is a public colonoscopy dataset with two parts. (i)~The \emph{annotated clips}: 160 short clips (40{,}266 frames at 25 frames per second) with a bounding box around every polyp in every frame. Every clip contains a polyp. (ii)~The \emph{presence videos}: 103 longer videos (861{,}400 frames) labelled only as ``contains a polyp'' or ``contains no polyp''.
+
+\paragraph{Preprocessing.}
+Each frame is cropped to remove the black border around the circular endoscope image, resized to $224\times224$ pixels, and normalised with the per-channel mean and standard deviation of ImageNet, the image dataset on which such encoders are usually standardised. We then pass it through the frozen DINOv2 ViT-S/14 once and cache the CLS token $f_t\in\mathbb{R}^{384}$ and the 256 patch tokens $p_{t,j}\in\mathbb{R}^{384}$ ($j=1,\dots,256$) of every frame $t$. We sample one frame per second: we encode every 25th frame of the presence videos, and we keep every 25th frame of the annotated clips, starting from the 13th. Model training never updates DINOv2. The cached features for all videos take 13~GB.
+
+\paragraph{The shortcut in the obvious split.}
+Our proposal used the annotated clips as positive videos, because they also provide boxes for evaluating localisation. Negatives came from the presence videos and, for testing, from HyperKvasir~\citep{borgli2020hyperkvasir}, a separate public endoscopy dataset recorded at a different hospital. This construction ties the label to three properties unrelated to polyps. Positive clips had a different frame rate before resampling, a different length (median 208 frames at 25 per second versus 321 frames at one per second), and a different source. We first equalised frame rate and length. We then tested whether source alone is detectable. A linear probe on single \emph{polyp-free} frames separates annotated-clip frames from presence-video frames with AUROC 0.974, and from HyperKvasir frames with AUROC 1.000. A video classifier can therefore score highly by recognising the recording setup without looking for polyps, so we discarded all results obtained under that protocol.
+
+\paragraph{The protocol used in this report.}
+The 103 presence videos are the only part of the data in which positive and negative videos come from the same source. We use them for training and testing. There are 42 positive videos (median length 381 frames, range 56--800) and 61 negative videos (median 321, range 161--561), 35{,}239 sampled frames in total. We split them into 5 folds stratified by label, so that each fold keeps roughly the overall ratio of positive to negative videos (20--22 videos per fold, 8--9 of them positive). In run $i\in\{0,\dots,4\}$, fold $i$ is the test set, fold $(i{+}1)\bmod 5$ is the validation set used for early stopping, and the remaining three folds (about 61 videos) are the training set. The random seed is $i$. Every video is therefore tested exactly once, by a model that never saw it. The 160 annotated clips are never used for training. They serve only to evaluate localisation: after subsampling they contain 1{,}604 frames, 1{,}364 of which show a polyp, and each box is converted into a $16\times16$ mask of the patches it overlaps.
+
+\paragraph{Residual cues.}
+We checked what simple non-polyp statistics achieve on this protocol. We report \emph{out-of-fold} AUROC: each video is scored by the model of the run in which it was in the test fold, and one AUROC is computed over all 103 videos. Video length alone reaches 0.575, close to chance. The average cosine similarity between consecutive frames' CLS tokens reaches 0.740: positive videos change more slowly. We believe this reflects clinical practice: endoscopists hold the camera still to inspect and remove a polyp. This cue is correlated with polyps but is not the polyp itself. A linear probe on each video's mean CLS token reaches 0.904, a strong baseline that our trained models must be compared against.
+
+\paragraph{Augmentation.}
+During training we drop each frame independently with probability 0.1. When a video is longer than 256 sampled frames, we train on a random contiguous window of 256 frames. This cap was needed to fit M2 in memory. Validation and testing always use the whole video.
+
+\section{Models}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 5mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=11mm, inner sep=3pt},
+  frozen/.style={box, fill=gray!15},
+  mone/.style={box, fill=green!10},
+  mtwo/.style={box, fill=blue!8},
+  lab/.style={font=\footnotesize, fill=white, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick}]
+  \node[box] (vid) {Video\\$T$ frames\\(1 per second)};
+  \node[frozen, right=of vid] (dino) {DINOv2\\ViT-S/14\\(frozen)};
+  \node[mtwo, right=30mm of dino, yshift=-11mm] (score) {Patch\\scorer $g$\\$\rightarrow s_{t,j}$};
+  \node[mtwo, right=of score] (topk) {Keep\\top-$k$ per\\frame};
+  \node[mtwo, right=of topk] (tok) {$T\!\cdot\!k$ tokens\\$\sigma(s_{t,j})\,\mathrm{proj}(p_{t,j})$\\$+\,e_j+\pi_t$};
+  \node[mtwo, right=of tok] (enc) {Transformer\\encoder (2 layers)\\$+$ \vidtok{} token};
+  \node[box, right=of enc] (y2) {$\hat y$};
+  \node[mone, anchor=west] (m1) at ([yshift=22mm]score.west) {M1 head over CLS tokens $f_1,\dots,f_T$:\\mean or max pooling, ABMIL, or frame transformer};
+  \node[box] (y1) at (m1 -| y2) {$\hat y$};
+  \node[font=\footnotesize, align=center, below=3mm of topk] (aux) {auxiliary MIL loss\\on kept scores};
+  \draw[arr] (vid) -- (dino);
+  \draw[arr] (dino.east) -- ++(6mm,0) |- node[lab, pos=0.75] {CLS tokens $f_t$} (m1.west);
+  \draw[arr] (dino.east) -- ++(6mm,0) |- node[lab, pos=0.75] {patch tokens $p_{t,j}$} (score.west);
+  \draw[arr] (score) -- (topk);
+  \draw[arr] (topk) -- (tok);
+  \draw[arr] (tok) -- (enc);
+  \draw[arr] (enc) -- (y2);
+  \draw[arr] (m1) -- (y1);
+  \draw[arr, dashed] (topk) -- (aux);
+\end{tikzpicture}}
+\caption{Model overview. Both milestones share the frozen DINOv2 encoder. M1 (green, top) sees one CLS token per frame. M2 (blue, bottom) scores all 256 patch tokens of each frame, keeps the top $k$, and attends over the $T\cdot k$ kept patches of the whole video. $\sigma$ is the logistic sigmoid, $e_j$ a learned embedding of the patch's grid position, $\pi_t$ a sinusoidal embedding of the frame's time step, and \vidtok{} a learned token whose output gives the video prediction $\hat y$.}
+\label{fig:model}
+\end{figure}
+
+\paragraph{Notation.}
+A video has $T$ sampled frames and label $y\in\{0,1\}$. As defined in Section~\ref{sec:data}, $f_t$ is the CLS token and $p_{t,j}$ the $j$-th patch token of frame $t$. Every model outputs a video \emph{logit} $z$ (an unnormalised score), with predicted probability $\hat y=\sigma(z)$, where $\sigma(z)=1/(1+e^{-z})$ is the logistic sigmoid. It also outputs one score per frame. The video loss is binary cross-entropy (BCE) between $\hat y$ and $y$, with positive videos up-weighted by the ratio of negative to positive training videos to correct for class imbalance.
+
+\paragraph{M1: frame-level models.}
+All four M1 models use only $f_1,\dots,f_T$. \textbf{Mean pooling} and \textbf{max pooling} score each frame with a two-layer perceptron (384$\to$128$\to$1, rectified linear unit (ReLU) activation, dropout 0.2) and take the mean or the maximum of the frame scores as $z$. \textbf{ABMIL}~\citep{ilse2018abmil} embeds each frame as $h_t=\mathrm{ReLU}(Wf_t)\in\mathbb{R}^{128}$, computes attention weights $a_t=\mathrm{softmax}_t\big(w^\top\tanh(Vh_t)\big)$ with $V\in\mathbb{R}^{64\times128}$, and classifies the weighted sum $\sum_t a_th_t$. The \textbf{frame transformer} projects $f_t$ to 256 dimensions, adds a sinusoidal time embedding $\pi_t$ (a fixed pattern of sines and cosines that encodes the frame's position in time)~\citep{vaswani2017attention}, and prepends a learned \vidtok{} token. It then applies a 2-layer transformer encoder (4 attention heads, feed-forward width 512, dropout 0.2) and reads $z$ from the output at \vidtok{}. The same linear head applied to each frame's output gives frame scores $z_t$. Its loss adds a MIL term, $0.5\cdot\mathrm{BCE}(\sigma(\max_t z_t),y)$, which asks the highest-scoring frame to agree with the video label.
+
+\paragraph{M2: top-$k$ patch transformer.}
+A patch scorer $g$, a two-layer perceptron (384$\to$128$\to$1, Gaussian error linear unit (GELU) activation, dropout 0.1), gives every patch a score $s_{t,j}=g(p_{t,j})$. For each frame we keep the index set $I_t$ of the $k$ highest scores. Each kept patch becomes a token
+\begin{equation}
+x_{t,j}=\sigma(s_{t,j})\cdot\mathrm{LN}(Up_{t,j})+e_j+\pi_t,\qquad j\in I_t,
+\end{equation}
+where $U\in\mathbb{R}^{256\times384}$ is a linear projection, LN is layer normalisation, $e_j$ is a learned embedding of patch position $j$ in the $16\times16$ grid, and $\pi_t$ is the sinusoidal time embedding. The $T\cdot k$ tokens and a \vidtok{} token pass through a transformer encoder of the same size as the frame transformer (2 layers, 4 heads, width 256). The video logit $z$ is read from \vidtok{}. A frame score is obtained by averaging the outputs of that frame's $k$ tokens and applying a linear head.
+
+Taking the top $k$ indices passes no gradient to the scores that chose them. The scorer receives a training signal in two ways. First, the gate $\sigma(s_{t,j})$ in Eq.~(1) lets the video loss reach the scores of the patches that were kept. Second, an auxiliary MIL loss trains $g$ directly. With frame evidence $m_t=\frac1k\sum_{j\in I_t}s_{t,j}$ and a smooth maximum over frames, $a=\frac1r\log\big(\frac1T\sum_t e^{r\,m_t}\big)$ with $r=5$, the M2 loss is $\mathrm{BCE}(\sigma(z),y)+\lambda\,\mathrm{BCE}(\sigma(a),y)$ with $\lambda=0.5$. We use $k=8$ throughout, fixed before any results; Section~\ref{sec:results} also reports a sweep over $k$.
+
+\paragraph{M2 baselines.}
+These differ from M2 only in how patches are chosen. \textbf{Random-$k$} keeps $k$ random patches per frame (redrawn at every training step, fixed at evaluation). \textbf{Norm-$k$} keeps the $k$ patches with the largest feature norm $\lVert p_{t,j}\rVert_2$, following the RTFM premise. Neither baseline has a scorer, gate, or auxiliary loss. \textbf{Full patch attention} is the accuracy reference: it attends over all 256 patches of 8 consecutive frames (2{,}049 tokens including the clip token) with the same encoder. It is trained on one random 8-frame clip per video per step. At test time it scores the video in non-overlapping 8-frame windows and takes the maximum window logit as $z$.
+
+\paragraph{Parameters.}
+Mean and max pooling have 49{,}409 trainable parameters. ABMIL has 57{,}730. The frame transformer has 1{,}153{,}281: 1{,}054{,}208 in the encoder, 98{,}560 in the input projection, 257 in the head, and 256 in \vidtok{}. M2 has 1{,}268{,}995: the same encoder, 49{,}409 in the scorer, 99{,}072 in the projection and LN, 65{,}536 in $e_j$, 514 in the two heads, and 256 in \vidtok{}. Random-$k$, norm-$k$ and full patch attention have no scorer: 1{,}219{,}586 parameters. The frozen DINOv2 encoder (about 21 million parameters) is not trained.
+
+\paragraph{Training.}
+All models use AdamW, the Adam optimiser with decoupled weight decay~\citep{loshchilov2019adamw}, with learning rate $10^{-4}$ and weight decay $10^{-2}$. Each forward pass processes one video, and gradients from 8 videos are accumulated per update. Gradient norms are clipped at 1.0. Models train for up to 40 epochs, with early stopping when validation video AUROC has not improved for 10 epochs, and we keep the checkpoint with the best validation AUROC. Full patch attention is about 17 times slower, so it was trained for 20 epochs and validated every 4 epochs (patience 8). We did not run a broad hyperparameter search: widths and depths were fixed in advance so that the M1 and M2 transformers match, and $k$ is the only hyperparameter we varied. All 105 training runs (21 configurations $\times$ 5 folds) ran on a central processing unit (CPU) because no graphics processing unit (GPU) was available to us. Code: \url{https://github.com/ziggityzaggity/Weakly-Supervised-Polyp-Detection}.
+
+\section{Results and discussion}
+\label{sec:results}
+
+\paragraph{Metrics.}
+\emph{Video AUROC} is computed once over the pooled out-of-fold predictions for all 103 videos. Its 95\% confidence interval (CI) comes from 2{,}000 bootstrap resamples of videos~\citep{efron1993bootstrap}. Differences between two models use a \emph{paired} bootstrap, which resamples the same videos for both models. \emph{Balanced accuracy} is the mean of sensitivity (true positive rate) and specificity (true negative rate) at threshold $\hat y=0.5$. The remaining metrics use the annotated clips. \emph{Frame AUROC} measures how well a model's frame scores separate polyp frames from polyp-free frames within the clips. The \emph{top-1 hit rate} is the fraction of polyp frames whose highest-scoring selected patch overlaps the polyp box. The \emph{top-$k$ hit rate} is the fraction where any of the $k$ selected patches does. Its chance level for a frame whose polyp covers $n$ patches is $1-\binom{256-n}{k}/\binom{256}{k}$, averaged over frames. \emph{Attention FLOPs} count the two products inside self-attention, $QK^\top$ and the attention-weighted sum of values, giving $4n^2d$ per layer for $n$ tokens of width $d$. \emph{Latency} is the median of three timed runs per video, averaged over the 22 videos of the fold-0 test set (about 350 frames each). It is measured on a CPU (Intel Core i7-13700, 6 threads) and excludes DINOv2.
+
+\begin{table}[t]
+\caption{Main results, 5-fold out-of-fold over all 103 videos. Video AUROC with 95\% bootstrap CI. Frame AUROC, hit rates (chance level in parentheses), and cost are explained in the text. FLOPs and latency are per video; ``--'' marks a metric that does not apply. The first three rows are non-neural reference baselines (Section~\ref{sec:data}).}
+\label{tab:main}
+\centering
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccrr}
+\toprule
+Model & Video AUROC [95\% CI] & Bal.\ acc. & Frame AUROC & Top-1 hit & Top-$k$ hit & Attn.\ FLOPs & ms \\
+\midrule
+Video length only & 0.575 & -- & -- & -- & -- & -- & -- \\
+Frame similarity only & 0.740 & -- & -- & -- & -- & -- & -- \\
+Linear probe, mean CLS & 0.904 & -- & -- & -- & -- & -- & -- \\
+\midrule
+M1 mean pooling & \textbf{0.866} [0.790, 0.931] & 0.749 & \textbf{0.675} & -- & -- & 0 & 0.2 \\
+M1 max pooling & 0.827 [0.743, 0.896] & 0.700 & 0.602 & -- & -- & 0 & 0.2 \\
+M1 ABMIL & 0.827 [0.748, 0.897] & 0.713 & 0.660 & -- & -- & 0 & 0.3 \\
+M1 frame transformer & 0.848 [0.762, 0.918] & 0.739 & 0.598 & -- & -- & $2.5\times10^{8}$ & 3.4 \\
+\midrule
+M2, learned top-$k$ ($k{=}8$) & 0.854 [0.773, 0.924] & \textbf{0.768} & 0.494 & 0.114 (0.096) & 0.336 (0.436) & $1.6\times10^{10}$ & 99 \\
+\quad random-$k$ & 0.829 [0.741, 0.912] & 0.767 & 0.442 & 0.093 (0.096) & 0.420 (0.436) & $1.6\times10^{10}$ & 78 \\
+\quad norm-$k$ & 0.806 [0.713, 0.890] & 0.727 & 0.475 & 0.042 (0.096) & 0.216 (0.436) & $1.6\times10^{10}$ & 80 \\
+Full patch attention & 0.828 [0.750, 0.903] & 0.685 & 0.464 & -- & -- & $3.4\times10^{11}$ & 1{,}680 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\caption{Top: paired differences in video AUROC (first model minus second) with 95\% paired-bootstrap CI. Bottom: ablations, each a change to one model, with out-of-fold video AUROC over the 103 videos.}
+\label{tab:diff}
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+Comparison & $\Delta$ AUROC [95\% CI] \\
+\midrule
+M2 $-$ random-$k$ & $+0.025$ [$-0.074$, $+0.125$] \\
+M2 $-$ norm-$k$ & $+0.048$ [$-0.049$, $+0.155$] \\
+M2 $-$ full patch attention & $+0.026$ [$-0.044$, $+0.101$] \\
+M2 $-$ M1 mean pooling & $-0.012$ [$-0.074$, $+0.054$] \\
+Frame transformer $-$ mean pooling & $-0.018$ [$-0.076$, $+0.037$] \\
+ABMIL $-$ mean pooling & $-0.039$ [$-0.092$, $+0.005$] \\
+\midrule
+Ablation & Video AUROC \\
+\midrule
+Frame transformer (default) & 0.848 \\
+\quad without MIL loss & 0.854 \\
+M2, $k{=}8$ (default) & 0.854 \\
+\quad without auxiliary loss & 0.830 \\
+\quad one pooled token per frame & 0.808 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ksweep_learning_curve.pdf}
+\caption{(a) Video AUROC (95\% CI) of M2 against attention FLOPs per video, for $k\in\{1,2,4,8,16\}$. Full patch attention and M1 mean pooling are shown for reference. (b) Video AUROC when training on 25\%, 50\% and 100\% of each fold's training videos (validation and test folds unchanged).}
+\label{fig:ksweep}
+\end{figure}
+
+\paragraph{All models detect polyp videos, and none beats the simplest one.}
+Table~\ref{tab:main} shows that every neural model reaches a video AUROC between 0.81 and 0.87, well above the length-only baseline (0.575) and the frame-similarity cue (0.740). Their confidence intervals overlap widely, and every paired difference in Table~\ref{tab:diff} includes zero. The best model is the simplest: M1 mean pooling (0.866), a 49k-parameter perceptron averaged over frames. A logistic-regression probe on the mean CLS token does better still (0.904). With about 61 training videos per fold, a one-million-parameter transformer has no measurable advantage over a linear read-out of the average frame. The learning curves in Figure~\ref{fig:ksweep}b show that mean pooling and M2 are still improving steeply when given all of their training data (mean pooling rises from 0.710 at 50\% to 0.866 at 100\%). We read this as a data limit rather than a ceiling of the method. On this evidence we cannot tell whether more expressive models would overtake mean pooling with more videos.
+
+\paragraph{Top-$k$ selection is cheap but does not help accuracy.}
+M2 with $k{=}8$ is numerically the best patch-based model (0.854), ahead of random-$k$ by 0.025, norm-$k$ by 0.048 and full patch attention by 0.026, but none of these differences is significant. It needs 21 times fewer attention FLOPs than full patch attention ($1.6\times10^{10}$ versus $3.4\times10^{11}$) and is 17 times faster (99 versus 1{,}680~ms per video). Figure~\ref{fig:ksweep}a shows no trend with $k$: from $k{=}1$ to $k{=}16$ the AUROC moves between 0.80 and 0.85 while attention cost grows 250-fold. The $k{=}8$ peak should not be over-interpreted. It is one point among five, all inside each other's CIs, and choosing it after seeing the test folds would bias the comparison. That is why $k{=}8$ was fixed in advance. Full patch attention may be underestimated because it saw only 8-frame clips and a shorter training schedule. Even so, it gives no hint that attending over every patch recovers accuracy that top-$k$ loses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/qualitative.pdf}
+\caption{Patch selection of M2 ($k{=}8$, fold-0 model) on annotated clips the model never trained on. Yellow: patches overlapping the ground-truth polyp box. Red: the highest-scoring patch. Cyan: the other seven kept patches. Left, a success: the kept patches lie on the polyp. Right, a typical failure: two polyps are visible, but the scorer keeps patches on the black border and in the dark lumen (the open channel of the bowel).}
+\label{fig:qual}
+\end{figure}
+
+\paragraph{The learned scorer does not find polyps.}
+If the patch scorer had learned what a polyp looks like, its selected patches would overlap polyp boxes far more often than chance. They do not (Table~\ref{tab:main}). The top-ranked patch hits the polyp in 11.4\% of polyp frames against a chance level of 9.6\%, the same as random-$k$ (9.3\%). Any of the 8 kept patches hits in 33.6\% of frames, which is \emph{below} the 43.6\% expected from random choice. M2's frame scores also separate polyp frames from polyp-free frames at chance level (frame AUROC 0.494), whereas M1 frame scores do somewhat better (0.60--0.68). Figure~\ref{fig:qual} shows a rare success and a common failure. We see three likely reasons. (i)~The scorer's only training signal is one label per video, and a positive video shows a polyp in a small fraction of its frames. The most reliable video-level cues are global, such as bowel preparation (how well the bowel was cleaned before the examination), lighting, and how long the camera dwells, and the scorer can lower its loss by following those. (ii)~The auxiliary loss rewards high scores \emph{anywhere} in positive videos. Removing it lowers AUROC to 0.830 and the top-$k$ hit rate to 0.274. The loss therefore helps classification and raises the hit rate slightly, but not to chance level. (iii)~Norm-$k$ performs well below chance (top-1 hit rate 0.042). This agrees with the finding that ViTs, including DINOv2, place high-norm tokens on uninformative background regions~\citep{darcet2024registers}, so the RTFM premise does not carry over to patch tokens. The black-border selections in Figure~\ref{fig:qual} suggest that the learned scorer partly picks up the same high-norm patches.
+
+\paragraph{Ablations.}
+Attending over individual patch tokens rather than one pooled token per frame changes AUROC by $+0.046$ (CI $[-0.014, +0.112]$, not significant) at 64 times the attention cost. Removing the MIL loss from the frame transformer changes AUROC by $+0.006$. None of the design choices in our proposal had a measurable effect at this data scale.
+
+\paragraph{Why M2 performed as it did.}
+Taken together, the results suggest that whether a video contains a polyp is already largely linearly decodable from the average DINOv2 frame representation (probe 0.904). The extra machinery in M2 neither adds information nor localises polyps, because nothing in its training signal forces it to look at the polyp. The main benefit we can claim for top-$k$ selection is computational. It makes patch-level attention over a whole video feasible on a CPU, while full patch attention takes over 1.6~s per video even when restricted to 8-frame windows. The training curves in our repository agree: training loss keeps falling, while validation AUROC levels off after 10--20 epochs.
+
+\section{Limitations and ethical considerations}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+The evaluation set is small (103 videos from one dataset), so CIs are about $\pm0.08$ wide and only large differences could be detected. All videos come from one dataset, and we did not test on another hospital's data. REAL-Colon~\citep{biffi2024realcolon}, which our proposal named for this purpose, is far larger than our storage and CPU-only compute allowed. The presence videos have no frame labels, so localisation is measured on the annotated clips, a different subset of the same dataset. The frame-similarity cue (0.740) shows that some non-polyp signal remains even within one source, and our models may use it. Practical constraints also shaped the protocol: CPU-only training, the 256-frame training window, and a shorter schedule for full patch attention. We did not reproduce CTMIL~\citep{tian2022ctmil}. Its benchmark combines HyperKvasir and LDPolypVideo, and we did not test whether the source cue we describe affects it.
+
+\paragraph{Ethical considerations.}
+These models are research prototypes and must not be used for patient care. In screening, a false negative (a missed polyp video) can delay a cancer diagnosis. A false positive leads to unnecessary review and, if frequent, to clinicians ignoring alerts. Our operating points are far from clinical requirements. We rely on the dataset authors' release of de-identified data. All our data come from one public dataset, so performance on other patient populations, endoscope equipment, and bowel-preparation practices is unknown. The shortcut we found is a general warning: a polyp-detection benchmark assembled from different collections can report high accuracy for a model that identifies collections instead of polyps. Results should be checked with source-matched negatives before anyone relies on them.
+
+\section{Conclusion}
+We built frame-level (M1) and top-$k$ patch-level (M2) weakly supervised polyp detectors on frozen DINOv2 features, and we evaluated them with a single-source, cross-validated protocol after finding a data-source shortcut in the obvious benchmark construction. Every model detects polyp videos (AUROC 0.81--0.87), but none beats mean pooling of frame scores or a linear probe. M2 matches full patch attention at 21 times fewer attention FLOPs, yet its learned scorer selects polyp patches no more often than chance. The natural next steps are more videos, frame-level labels for a small subset of the data to guide the scorer, and external validation on a second dataset.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

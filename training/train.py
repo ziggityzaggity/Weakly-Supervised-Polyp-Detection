@@ -151,6 +151,8 @@ def main(argv=None):
     p.add_argument("--accum", type=int, default=8, help="videos per optimizer step")
     p.add_argument("--clip", type=float, default=1.0, help="gradient norm clip, 0 = off")
     p.add_argument("--patience", type=int, default=10, help="stop after this many epochs without val gain")
+    p.add_argument("--eval_every", type=int, default=1,
+                   help="validate every N epochs (and at the last one); for models with slow evaluation")
     p.add_argument("--no_pos_weight", action="store_true", help="do not reweight BCE for class imbalance")
     p.add_argument("--crop_min_frac", type=float, default=0.7, help="1.0 turns temporal crop off")
     p.add_argument("--max_frames", type=int, default=None, help="cap on training frames per video")
@@ -220,6 +222,10 @@ def main(argv=None):
         t0 = time.time()
         train_loss = train_one_epoch(model, train_loader, optimizer, scheduler, device,
                                      args.accum, pos_weight, args.clip)
+        if epoch % args.eval_every and epoch != args.epochs:
+            history.append({"epoch": epoch, "train_loss": train_loss})
+            print(f"epoch {epoch:3d}  loss {train_loss:.4f}  (no validation)  {time.time() - t0:.0f}s")
+            continue
         metrics = evaluate(predict(model, val_set, device, args.num_workers))
         # best val AUROC; balanced accuracy breaks ties (AUROC saturates quickly on small val sets)
         score = tuple(-float("inf") if math.isnan(v) else v
