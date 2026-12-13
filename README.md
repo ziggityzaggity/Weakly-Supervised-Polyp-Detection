@@ -144,9 +144,7 @@ with the project's existing pipeline.
 
 Hung-Mao (Marvin) Wu, Ali Zaki Rashid, Christopher Skinner.
 
-**To fill in before submission:** who did what (data pipeline and feature extraction, M1 models, M2 models, experiments, analysis, report writing).
-
-Hung-Mao (Marvin) Wu:
+Hung-Mao (Marvin) Wu: Created the project plan. Contributed to frame cropping and DINOv2 feature extraction. Created the M1 models (mean and max pooling, ABMIL, and the frame transformer with its MIL loss). Run the full experiments about the full patch attention reference for M2. Reorganised the repository. Found the data-source shortcut and designing the single-source cross-validation protocol with claude.
 
 Ali Zaki Rashid:
 
