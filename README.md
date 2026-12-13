@@ -136,11 +136,21 @@ These models are research prototypes and must not be used for patient care. A mi
 
 We used Claude Code, an AI coding assistant made by Anthropic (model Claude Opus 5.5), during this project. It helped us write and run code and train and analyse the models. It also helped us make the figures and draft and edit the report. A record of the conversation is in [this Google Doc](https://docs.google.com/document/d/1_cT3xpw70MnjXgwR_xvhub4w6Lw56cHWI6DXL-JfrvA/edit). We reviewed all of the code and the report ourselves. We gave the assistant feedback and corrections until both were in the form we wanted.
 
+We also used OpenAI's ChatGPT Codex to assist with code debugging. 
+Any generated code was reviewed by hand and tested for correctness and compatibility
+with the project's existing pipeline.
+
 ## Authors and contributions
 
 Hung-Mao (Marvin) Wu, Ali Zaki Rashid, Christopher Skinner.
 
 **To fill in before submission:** who did what (data pipeline and feature extraction, M1 models, M2 models, experiments, analysis, report writing).
+
+Hung-Mao (Marvin) Wu:
+
+Ali Zaki Rashid:
+
+Christopher Skinner: DINOv2 feature extraction, development of evaluation and computational profiling scripts, generation of tables and figures for performance analysis, and pipeline testing.
 
 ## Reproducing
 
