@@ -224,3 +224,15 @@ runs/
 
 # leftovers from tests/test_plot_results.py
 figure_test_*/
+
+# LaTeX: NeurIPS style file (download from neurips.cc) and build outputs
+report/*.sty
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/main.pdf
