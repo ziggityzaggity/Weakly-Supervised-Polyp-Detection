@@ -146,7 +146,7 @@ Hung-Mao (Marvin) Wu, Ali Zaki Rashid, Christopher Skinner.
 
 Hung-Mao (Marvin) Wu: Created the project plan. Contributed to frame cropping and DINOv2 feature extraction. Created the M1 models (mean and max pooling, ABMIL, and the frame transformer with its MIL loss). Run the full experiments about the full patch attention reference for M2. Reorganised the repository. Found the data-source shortcut and designing the single-source cross-validation protocol with claude.
 
-Ali Zaki Rashid:
+Ali Zaki Rashid: Implemented the M2 top-k patch transformer model (patch scorer, top-k selector, and temporal transformer), custom 2-part loss function (video BCE plus auxiliary MIL loss to train patch-scorer directly), and designed training loop with checkpointing on the best validation AUROC and early stopping. Wrote augmentation script for temporal crop and frame dropout of input, and feature loading script for data pipeline. Wrote interfaces for loader output, model output, and evaluation input. 
 
 Christopher Skinner: DINOv2 feature extraction, development of evaluation and computational profiling scripts, generation of tables and figures for performance analysis, and pipeline testing.
 
