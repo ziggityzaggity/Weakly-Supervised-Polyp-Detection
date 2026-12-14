@@ -1,7 +1,7 @@
 # Weakly Supervised Polyp Detection in Colonoscopy Videos
 
 CSC413 (Neural Networks and Deep Learning) final project by Hung-Mao (Marvin) Wu, Ali Zaki Rashid and Christopher Skinner, University of Toronto.
-The full report is [report/main.tex](report/main.tex) (8 pages, NeurIPS format; a compiled preview is in [report/main_preview.pdf](report/main_preview.pdf)).
+The full report is [report/main.tex](report/main.tex) (8 pages, NeurIPS format; a compiled preview is in [report/main_preview.pdf](report/main.pdf)).
 
 ## Introduction
 
